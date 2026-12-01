@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { fixture } from './fixtures.js';
@@ -190,10 +190,9 @@ function PublicHeader({ navigate, overlay = false }) {
   const closeAndNavigate = (to) => { closeMenu(); navigate(to); };
   const productGroups = {
     personal: [
-      { label: 'Everyday money', items: [{ label: 'Banking', detail: 'Checking, direct deposit, and money movement', to: '/banking' }, { label: 'Cards', detail: 'Debit cards, controls, and spending activity', to: '/cards' }] },
-      { label: 'Saving and investing', items: [{ label: 'Savings & goals', detail: 'Put money aside for what comes next', to: '/savings' }, { label: 'Investing', detail: 'Holdings, recurring investments, and context', to: '/investing' }] },
-      { label: 'Credit and borrowing', items: [{ label: 'Credit', detail: 'Score, factors, and monitoring', to: '/credit' }, { label: 'Personal loans', detail: 'See payment and total cost estimates', to: '/borrowing' }] },
-      { label: 'Help and protection', items: [{ label: 'Security', detail: 'Controls, alerts, and account review', to: '/security' }, { label: 'Help Center', detail: 'Practical guidance for the task at hand', to: '/help' }] },
+      { label: 'Everyday money', items: [{ label: 'Checking', detail: 'Direct deposit, available money, and activity', to: '/banking' }, { label: 'Savings & goals', detail: 'Put money aside for what comes next', to: '/savings' }, { label: 'Cards', detail: 'Debit cards, controls, and spending activity', to: '/cards' }, { label: 'Move money', detail: 'Transfer money and review timing', to: '/app/move-money' }] },
+      { label: 'Plan ahead', items: [{ label: 'Credit', detail: 'Score, factors, and monitoring', to: '/credit' }, { label: 'Personal loans', detail: 'See payment and total cost estimates', to: '/borrowing' }, { label: 'Investing', detail: 'Holdings, recurring investments, and context', to: '/investing' }] },
+      { label: 'Understand and protect', items: [{ label: 'Spending insights', detail: 'See cash flow and recurring expenses', to: '/app/insights' }, { label: 'Security', detail: 'Controls, alerts, and account review', to: '/security' }, { label: 'Help Center', detail: 'Practical guidance for the task at hand', to: '/help' }] },
     ],
     business: [
       { label: 'Business banking', items: [{ label: 'Business account', detail: 'A clear home for business money' }, { label: 'Cash flow', detail: 'See what is coming in and going out' }] },
@@ -232,49 +231,98 @@ function PublicHeader({ navigate, overlay = false }) {
   </header>;
 }
 
+const heroStoryScenes = [
+  { eyebrow: 'Money that makes sense', title: 'Your money, ready for what’s next.', body: 'Morrow brings checking, saving, spending, and long-term plans into one clear view.', label: 'A clearer everyday view' },
+  { eyebrow: 'The full picture', title: 'See the account, the card, and the next move together.', body: 'Keep available money, savings, card activity, and upcoming decisions connected.', label: 'Banking with context' },
+  { eyebrow: 'Made for real life', title: 'Move through the money moments that matter.', body: 'From a routine card purchase to a larger plan, Morrow keeps the details close at hand.', label: 'Built around the next decision' },
+];
+
+function HeroStory({ navigate }) {
+  const storyRef = useRef(null);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const element = storyRef.current;
+      if (!element) return;
+      const scrollable = Math.max(1, element.offsetHeight - window.innerHeight);
+      const value = Math.min(1, Math.max(0, -element.getBoundingClientRect().top / scrollable));
+      setProgress(value);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  const sceneIndex = progress < 0.34 ? 0 : progress < 0.67 ? 1 : 2;
+  const scene = heroStoryScenes[sceneIndex];
+
+  return <section ref={storyRef} className="hero-scroll-story" style={{ '--hero-progress': progress }}>
+    <div className="hero-scroll-story-sticky">
+      <div className="hero-story-copy">
+        <div className="hero-story-copy-inner">
+          <div className="eyebrow"><span className="eyebrow-dot"/> {scene.eyebrow}</div>
+          <h1>{scene.title}</h1>
+          <p className="hero-lede">{scene.body}</p>
+          <div className="hero-actions"><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink><RouteLink to="/banking" navigate={navigate} className="text-button"><span className="play-button"><Icon name="play" size={12}/></span> See how it works</RouteLink></div>
+          <div className="hero-trust"><span><Icon name="lock" size={15}/> Built for everyday money</span><span><Icon name="check" size={15}/> Dates and status stay in view</span></div>
+        </div>
+      </div>
+
+      <div className="hero-story-stage" aria-label="Morrow product story">
+        <div className={`hero-story-scene hero-story-scene-human ${sceneIndex === 0 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 0}>
+          <img src="/media/morrow_hero_lightmode_4k.png" alt="A person holding a phone showing the Morrow account view." fetchPriority="high" decoding="async"/>
+        </div>
+        <div className={`hero-story-scene hero-story-scene-dashboard ${sceneIndex === 1 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 1}>
+          <img src="/media/morrow-dashboard-on-phone-with-card.png" alt="Morrow dashboard shown on a phone beside a Morrow card." decoding="async"/>
+        </div>
+        <div className={`hero-story-scene hero-story-scene-payment ${sceneIndex === 2 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 2}>
+          <img src="/media/morrow-card-visa-payment.png" alt="A Morrow card being used for a contactless payment." decoding="async"/>
+        </div>
+        <div className="hero-story-stage-caption"><span>{scene.label}</span><small>Scroll to explore</small></div>
+      </div>
+
+      <div className="hero-story-progress" aria-label="Hero story progress">
+        {heroStoryScenes.map((item, index) => <span key={item.label} className={sceneIndex === index ? 'is-active' : ''}><i/>{item.label}</span>)}
+      </div>
+    </div>
+  </section>;
+}
+
 function PublicHome({ navigate }) {
   return <div className="public-site">
     <PublicHeader navigate={navigate} overlay/>
 
     <main>
-      <section className="hero hero-fullbleed">
-        <figure className="hero-media">
-          <img src="/media/morrow_hero_lightmode_4k.png" alt="A Morrow Bank app shown on a phone while someone reviews their money at home." fetchPriority="high" decoding="async"/>
-        </figure>
-        <div className="hero-content wrap">
-          <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot"/> Money that makes sense</div>
-            <h1>Your money, ready for what’s next.</h1>
-            <p className="hero-lede">Morrow Bank brings checking, saving, spending, and long-term plans into one clear view.</p>
-            <div className="hero-actions"><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink><RouteLink to="/banking" navigate={navigate} className="text-button"><span className="play-button"><Icon name="play" size={12}/></span> See how it works</RouteLink></div>
-            <div className="hero-trust"><span><Icon name="lock" size={15}/> Built for everyday money</span><span><Icon name="check" size={15}/> Dates and status stay in view</span></div>
-          </div>
-        </div>
-        <div className="hero-badge hero-badge-top" aria-label="W5ABC demo badge">
-          <img src="/media/w5abc.svg" alt="W5ABC demo badge" loading="eager" decoding="async"/>
-        </div>
-        <div className="hero-badge-stack" aria-label="Additional demo badges">
-          <img src="/media/cass-lightmode.svg" alt="CASS demo badge" loading="eager" decoding="async"/>
-          <img src="/media/silly-badge-desktop.svg" alt="Additional demo badge" loading="eager" decoding="async"/>
-        </div>
-      </section>
+      <HeroStory navigate={navigate}/>
 
-      <section className="logo-strip wrap"><span>One place for the money moments that matter.</span><div><RouteLink to="/banking" navigate={navigate} className="logo-pill">CHECKING</RouteLink><RouteLink to="/savings" navigate={navigate} className="logo-pill">SAVINGS</RouteLink><RouteLink to="/cards" navigate={navigate} className="logo-pill">CARDS</RouteLink><RouteLink to="/investing" navigate={navigate} className="logo-pill">INVESTING</RouteLink><RouteLink to="/credit" navigate={navigate} className="logo-pill">CREDIT</RouteLink></div></section>
+      <section className="logo-strip wrap"><span>Everyday banking, saving, credit, and more in one place.</span><div><RouteLink to="/banking" navigate={navigate} className="logo-pill">CHECKING</RouteLink><RouteLink to="/savings" navigate={navigate} className="logo-pill">SAVINGS</RouteLink><RouteLink to="/cards" navigate={navigate} className="logo-pill">CARDS</RouteLink><RouteLink to="/credit" navigate={navigate} className="logo-pill">CREDIT</RouteLink><RouteLink to="/investing" navigate={navigate} className="logo-pill">INVESTING</RouteLink></div></section>
 
       <section className="public-section wrap" id="products">
-        <div className="section-intro"><div><div className="eyebrow">A clearer view</div><h2>Built around your real financial life.</h2></div><p>See the whole picture without turning your money into a second job.</p></div>
+        <div className="section-intro"><div><div className="eyebrow">A bank for real life</div><h2>The essentials, together.</h2></div><p>Start with checking, then keep savings, cards, and longer-term plans in the same financial home.</p></div>
         <div className="feature-grid">
           <div className="feature-card feature-large sage-bg"><div className="feature-copy"><span className="feature-kicker">Savings & goals</span><h3>Give every goal a place to grow.</h3><p>Set aside money for the things ahead, with progress you can actually see.</p><RouteLink to="/savings" navigate={navigate} className="arrow-link">Explore savings <Icon name="chevron" size={15}/></RouteLink></div><div className="goal-visual"><GoalProgress percent={goalProgress(emergencyGoal)}/><div className="goal-visual-label"><span>{emergencyGoal.name}</span><b>{money(emergencyGoal.currentAmount, 0)} <small>of {money(emergencyGoal.targetAmount, 0)}</small></b></div></div></div>
-          <div className="feature-card dark-bg"><div className="feature-copy"><span className="feature-kicker">Everyday banking</span><h3>The account that keeps up.</h3><p>Direct deposit, everyday spending, and the next bill—all in view.</p><RouteLink to="/banking" navigate={navigate} className="arrow-link light-link">Explore checking <Icon name="chevron" size={15}/></RouteLink></div><div className="mini-flow"><div><span className="flow-icon"><Icon name="arrow" size={15}/></span><b>Paycheck</b><small>+{money(payrollTransaction.amount)}</small></div><i/><div><span className="flow-icon amber-icon"><Icon name="target" size={15}/></span><b>Goals</b><small>+{money(goalContribution)}</small></div></div></div>
+          <div className="feature-card dark-bg"><div className="feature-copy"><span className="feature-kicker">Morrow Checking</span><h3>Know what is ready to spend.</h3><p>Direct deposit, everyday purchases, and the next bill stay in view.</p><RouteLink to="/banking" navigate={navigate} className="arrow-link light-link">Explore checking <Icon name="chevron" size={15}/></RouteLink></div><div className="mini-flow"><div><span className="flow-icon"><Icon name="arrow" size={15}/></span><b>Paycheck</b><small>+{money(payrollTransaction.amount)}</small></div><i/><div><span className="flow-icon amber-icon"><Icon name="target" size={15}/></span><b>Goals</b><small>+{money(goalContribution)}</small></div></div></div>
           <div className="feature-card blue-bg card-feature"><div className="feature-copy"><span className="feature-kicker">Morrow cards</span><h3>A card you can see, manage, and trust.</h3><RouteLink to="/cards" navigate={navigate} className="arrow-link light-link">See card controls <Icon name="chevron" size={15}/></RouteLink></div><div className="landing-card"><CardVisual/></div></div>
         </div>
       </section>
 
-      <section className="public-section split-proof wrap" id="how"><div className="proof-panel proof-chart"><div className="eyebrow">Know where you stand</div><h2>More context. Less guesswork.</h2><p>Cash flow is easier to act on when income, spending, and upcoming money are in the same frame.</p><CashFlowChart/></div><div className="proof-panel proof-list"><div className="eyebrow">Made for the in-between moments</div><h2>Useful before you need it.</h2><div className="proof-list-items"><div><span className="number-chip">01</span><div><b>See what’s available</b><p>Separate money you can spend from money already spoken for.</p></div></div><div><span className="number-chip">02</span><div><b>Move money with confidence</b><p>Review the source, destination, timing, and status before you confirm.</p></div></div><div><span className="number-chip">03</span><div><b>Keep the next thing in view</b><p>From an emergency fund to a first investment, make progress tangible.</p></div></div></div></div></section>
+      <section className="public-section split-proof wrap" id="how"><div className="proof-panel proof-chart"><div className="eyebrow">Understand your cash flow</div><h2>Your balance should explain itself.</h2><p>See income, spending, and upcoming money together so the number has useful context.</p><CashFlowChart/></div><div className="proof-panel proof-list"><div className="eyebrow">The next useful action</div><h2>Clarity for the moments between paydays.</h2><div className="proof-list-items"><div><span className="number-chip">01</span><div><b>Know what is available</b><p>Separate money you can spend from money already spoken for.</p></div></div><div><span className="number-chip">02</span><div><b>Move money with the details</b><p>Review the source, destination, timing, and status before you confirm.</p></div></div><div><span className="number-chip">03</span><div><b>Keep the next goal visible</b><p>From an emergency fund to a first investment, make progress tangible.</p></div></div></div></div></section>
 
-      <section className="trust-band" id="trust"><div className="wrap trust-inner"><div><div className="eyebrow light-eyebrow">Security controls</div><h2>Clear controls for the moments that need attention.</h2><p>Review account activity, manage your card, and find a next step when something does not look right.</p><RouteLink to="/security" navigate={navigate} className="arrow-link light-link">Explore security <Icon name="chevron" size={15}/></RouteLink></div><div className="trust-controls"><div><Icon name="shield" size={20}/><span><b>Card controls</b><small>Freeze or unfreeze from your account</small></span></div><div><Icon name="bell" size={20}/><span><b>Account alerts</b><small>Review changes and pending activity</small></span></div><div><Icon name="user" size={20}/><span><b>Help Center</b><small>Find guidance for a specific task</small></span></div></div></div></section>
+      <section className="trust-band" id="trust"><div className="wrap trust-inner"><div><div className="eyebrow light-eyebrow">Security you can use</div><h2>Clear controls when something needs attention.</h2><p>Review account activity, manage your card, and find a specific next step when something does not look right.</p><RouteLink to="/security" navigate={navigate} className="arrow-link light-link">Explore security <Icon name="chevron" size={15}/></RouteLink></div><div className="trust-controls"><div><Icon name="shield" size={20}/><span><b>Card controls</b><small>Freeze or unfreeze from your account</small></span></div><div><Icon name="bell" size={20}/><span><b>Account alerts</b><small>Review changes and pending activity</small></span></div><div><Icon name="user" size={20}/><span><b>Help Center</b><small>Find guidance for a specific task</small></span></div></div></div></section>
 
-      <section className="final-cta wrap"><div><div className="eyebrow">Start with the basics</div><h2>Bring your checking, savings, and next steps into one place.</h2><p>Explore the product or start a fictional demo account.</p></div><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink></section>
+      <section className="final-cta wrap"><div><div className="eyebrow">Start with Morrow Checking</div><h2>Make the current picture easier to understand.</h2><p>Open a fictional demo account and explore what comes next.</p></div><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink></section>
     </main>
     <footer className="public-footer wrap"><BrandMark compact/><div className="footer-links"><RouteLink to="/banking" navigate={navigate}>Products</RouteLink><RouteLink to="/security" navigate={navigate}>Security</RouteLink><RouteLink to="/help" navigate={navigate}>Help</RouteLink><span>© 2026 Morrow Bank</span></div></footer>
   </div>;
@@ -291,16 +339,15 @@ function ProductMedia({ productKey }) {
   return <div className="product-media-stage banking-media"><div className="media-stage-label">Money overview · demo data</div><div className="media-stage-total">Available to spend</div><b className="media-stage-balance">{money(checkingAvailable)}</b><CashFlowChart compact/><div className="media-stage-row"><span>Upcoming</span><b>{scheduled.rent.label} · {money(rentAmount)}</b></div></div>;
 }
 
-function PublicEditorialMedia({ productKey }) {
-  const ids = publicEditorial[productKey] || [];
-  const mediaItems = ids.map(id => externalMedia.find(item => item.id === id)).filter(Boolean);
-  if (!mediaItems.length) return null;
-  return <div className="public-editorial-stack">{mediaItems.map(media => <figure className={`public-editorial-media reference-${media.kind}-media`} key={media.id}><div className="public-editorial-image"><img src={media.source} alt={media.alt} loading="lazy" referrerPolicy="no-referrer"/><span className="editorial-source-label">External asset · {media.company}</span></div><figcaption><div><b>{media.category}</b><span>{media.title}</span></div><a href={media.sourcePage} target="_blank" rel="noreferrer">Source / rights record <Icon name="chevron" size={13}/></a></figcaption></figure>)}</div>;
+function PublicEditorialMedia() {
+  // Reference photography stays in the media folder for research only. Production
+  // pages use original Morrow UI and approved Morrow media instead.
+  return null;
 }
 
 function PublicProductPage({ productKey, navigate }) {
   const product = publicProducts[productKey] || publicProducts.banking;
-  return <div className="public-site"><PublicHeader navigate={navigate}/><main className="public-product-page wrap"><section className="product-page-hero"><div><div className="eyebrow"><span className="eyebrow-dot"/> {product.eyebrow}</div><h1>{product.title}</h1><p>{product.description}</p><div className="hero-actions"><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open a demo account <Icon name="chevron" size={16}/></RouteLink><RouteLink to={product.story.next[1]} navigate={navigate} className="text-button">{product.story.next[0]} <Icon name="chevron" size={15}/></RouteLink></div></div><ProductMedia productKey={productKey}/></section><PublicEditorialMedia productKey={productKey}/><section className="product-context"><div className="product-context-copy"><div className="eyebrow">{product.story.eyebrow}</div><h2>{product.story.title}</h2><p>{product.story.body}</p><span className="media-direction"><Icon name="user" size={15}/> Designed around ordinary money decisions.</span></div><div className="context-sequence" aria-label={`${product.eyebrow} product sequence`}>{product.story.steps.map(([title, body], index) => <div key={title}><span>0{index + 1}</span><b>{title}</b><p>{body}</p></div>)}</div></section><section className="product-points"><div><div className="eyebrow">What the product shows</div><h2>Details that help a customer decide what to do next.</h2></div><div>{product.points.map(([title, body], index) => <div className="product-point" key={title}><span>0{index + 1}</span><div><b>{title}</b><p>{body}</p></div></div>)}</div></section><section className="product-route-panel"><div><div className="eyebrow">Continue in the demo</div><h2>{product.proof}</h2></div><RouteLink to={product.story.next[1]} navigate={navigate} className="button button-secondary">{product.story.next[0]} <Icon name="chevron" size={16}/></RouteLink></section><section className="product-page-note"><Icon name="info" size={18}/><p>This is a fictional product demonstration. Product screens use synthetic data and do not provide banking, credit, investing, or lending services.</p></section></main><footer className="public-footer wrap"><BrandMark compact/><div className="footer-links"><RouteLink to="/help" navigate={navigate}>Help</RouteLink><RouteLink to="/security" navigate={navigate}>Security</RouteLink><span>© 2026 Morrow Bank</span></div></footer></div>;
+  return <div className="public-site"><PublicHeader navigate={navigate}/><main className="public-product-page wrap"><section className="product-page-hero"><div><div className="eyebrow"><span className="eyebrow-dot"/> {product.eyebrow}</div><h1>{product.title}</h1><p>{product.description}</p><div className="hero-actions"><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink><RouteLink to={product.story.next[1]} navigate={navigate} className="text-button">{product.story.next[0]} <Icon name="chevron" size={15}/></RouteLink></div></div><ProductMedia productKey={productKey}/></section><PublicEditorialMedia productKey={productKey}/><section className="product-context"><div className="product-context-copy"><div className="eyebrow">{product.story.eyebrow}</div><h2>{product.story.title}</h2><p>{product.story.body}</p><span className="media-direction"><Icon name="user" size={15}/> Designed around ordinary money decisions.</span></div><div className="context-sequence" aria-label={`${product.eyebrow} product sequence`}>{product.story.steps.map(([title, body], index) => <div key={title}><span>0{index + 1}</span><b>{title}</b><p>{body}</p></div>)}</div></section><section className="product-points"><div><div className="eyebrow">What the product shows</div><h2>Details that help a customer decide what to do next.</h2></div><div>{product.points.map(([title, body], index) => <div className="product-point" key={title}><span>0{index + 1}</span><div><b>{title}</b><p>{body}</p></div></div>)}</div></section><section className="product-route-panel"><div><div className="eyebrow">Continue in the demo</div><h2>{product.proof}</h2></div><RouteLink to={product.story.next[1]} navigate={navigate} className="button button-secondary">{product.story.next[0]} <Icon name="chevron" size={16}/></RouteLink></section><section className="product-page-note"><Icon name="info" size={18}/><p>This is a fictional product demonstration. Product screens use synthetic data and do not provide banking, credit, investing, or lending services.</p></section></main><footer className="public-footer wrap"><BrandMark compact/><div className="footer-links"><RouteLink to="/help" navigate={navigate}>Help</RouteLink><RouteLink to="/security" navigate={navigate}>Security</RouteLink><span>© 2026 Morrow Bank</span></div></footer></div>;
 }
 
 function AccessPage({ kind, navigate }) {
@@ -319,7 +366,8 @@ function AccessPage({ kind, navigate }) {
 }
 
 function Sidebar({ active, setActive, onClose, onSignOut }) {
-  return <aside className="sidebar"><div className="sidebar-brand"><BrandMark compact/><button className="sidebar-close" onClick={onClose} aria-label="Close menu"><Icon name="close" size={18}/></button></div><button className="sidebar-account" onClick={() => setActive('settings')}><div className="avatar">JM</div><div><b>{customer.name}</b><small>Personal demo account</small></div><Icon name="chevron" size={15}/></button><nav className="side-nav"><span className="nav-label">Your money</span>{navItems.slice(0, 6).map(item => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => { setActive(item.id); onClose?.(); }}><Icon name={item.icon}/><span>{item.label}</span>{item.id === 'transactions' && <em>3</em>}</button>)}<span className="nav-label nav-label-space">Plan ahead</span>{navItems.slice(6).map(item => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => { setActive(item.id); onClose?.(); }}><Icon name={item.icon}/><span>{item.label}</span></button>)}</nav><div className="sidebar-bottom"><button onClick={() => setActive('support')}><Icon name="info"/><span>Help & support</span></button><button onClick={() => setActive('settings')}><Icon name="user"/><span>Settings</span></button><button onClick={onSignOut}><Icon name="arrow"/><span>Sign out</span></button><div className="sidebar-demo"><Icon name="info" size={15}/><span><b>Fictional demo</b><small>Balances and activity are simulated</small></span></div></div></aside>;
+  const itemButton = (item) => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => { setActive(item.id); onClose?.(); }}><Icon name={item.icon}/><span>{item.label}</span>{item.id === 'transactions' && <em>3</em>}</button>;
+  return <aside className="sidebar"><div className="sidebar-brand"><BrandMark compact/><button className="sidebar-close" onClick={onClose} aria-label="Close menu"><Icon name="close" size={18}/></button></div><button className="sidebar-account" onClick={() => setActive('settings')}><div className="avatar">JM</div><div><b>{customer.name}</b><small>Personal demo account</small></div><Icon name="chevron" size={15}/></button><nav className="side-nav"><span className="nav-label">Money</span>{navItems.slice(0, 6).map(itemButton)}<span className="nav-label nav-label-space">Products</span>{navItems.slice(6, 9).map(itemButton)}<span className="nav-label nav-label-space">Insights</span>{itemButton(navItems[9])}</nav><div className="sidebar-bottom"><button onClick={() => setActive('support')}><Icon name="info"/><span>Help & support</span></button><button onClick={() => setActive('settings')}><Icon name="user"/><span>Settings</span></button><button onClick={onSignOut}><Icon name="arrow"/><span>Sign out</span></button><div className="sidebar-demo"><Icon name="info" size={15}/><span><b>Fictional demo</b><small>Balances and activity are simulated</small></span></div></div></aside>;
 }
 
 function AppShell({ pathname, navigate, onSignOut }) {

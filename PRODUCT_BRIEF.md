@@ -2,17 +2,30 @@ PRODUCT BRIEF
 
 1. Product Definition
 
-Build a fictional, digital-first U.S. consumer fintech platform for everyday personal finance.
+Build Morrow Bank, a fictional, digital-first U.S. consumer bank for everyday personal finance.
 
 The product should feel like a mature American financial company with a broad consumer offering, not a single-purpose payments app.
 
 It should combine everyday banking, saving, spending, financial organization, credit, investing, and borrowing into one coherent customer experience.
 
-The company name, logo, exact branding, and final identity will be determined later.
+Morrow Bank is the canonical company name for this project. The brand brief defines its identity; this document defines the product relationship and customer model.
 
 The product is being designed primarily as a frontend experience. The interface should feel complete and convincing even where underlying financial operations are simulated.
 
-The objective is to create the experience of using a serious, established U.S. financial technology company.
+The objective is to create the experience of using a serious, established U.S. consumer bank that was designed digitally from the beginning.
+
+### Product direction reset
+
+Morrow is primarily an American everyday-banking relationship. Its center of gravity is a customer's paycheck, checking account, savings, debit card, credit, recurring expenses, and next financial decision.
+
+The product should sit between two useful reference qualities:
+
+- Chime's direct, approachable focus on everyday banking, paycheck access, savings, credit building, and concrete customer benefits.
+- Ally's mature breadth, operational clarity, human support, savings tools, and sense of being a complete banking relationship.
+
+Morrow should combine those qualities into an independent product. It should be simpler and more approachable than a traditional bank without becoming casual, gimmicky, or feature-led. It should be broader than a checking app without becoming an international money-transfer or travel product.
+
+The product is not UK-first. Do not carry over UK-specific product language or assumptions such as ISAs, current accounts, or international-banking navigation. Use U.S. conventions such as checking, savings, direct deposit, available balance, credit score, card payment, bill pay, and personal loan.
 
 ---
 
@@ -62,6 +75,16 @@ Financial information should be presented with strong hierarchy and context.
 Numbers should be visually important.
 
 The product should feel useful even when the user is doing nothing more than checking their balance, reviewing transactions, or moving money between their own accounts.
+
+The primary relationship should be legible in this order:
+
+1. Morrow Checking as the financial home base.
+2. Savings and goals as the system for building reserves and planning ahead.
+3. Cards, transactions, and money movement as the everyday activity layer.
+4. Credit, borrowing, and investing as products that become discoverable when relevant.
+5. Insights, security, support, and documents as the trust and understanding layer around the relationship.
+
+The product should make the next useful action obvious without presenting every product as equally urgent.
 
 ---
 
@@ -315,17 +338,16 @@ The product needs a consistent information architecture across desktop and mobil
 
 Primary navigation should provide access to the major areas of the financial ecosystem without forcing every feature into the primary navigation.
 
-The final navigation system should distinguish between:
+The information architecture should distinguish between:
 
-- everyday money
-- accounts
-- cards
-- money movement
-- savings
-- investing
-- credit/borrowing
-- financial insights
-- account/profile management
+- Home / Overview
+- Money: Checking, Savings, Goals, Transactions, and Move money
+- Products: Cards, Credit, Borrowing, and Investing
+- Insights: Spending, Cash flow, and Recurring expenses
+- Support and security
+- Profile, settings, statements, and tax documents
+
+The navigation should use customer jobs and familiar U.S. financial terms. It should not mirror a competitor's menu or expose a long list of disconnected product links. Product discovery belongs in a deliberate secondary layer, while the authenticated home experience remains centered on the customer's current financial position.
 
 Secondary features should be discoverable without competing with the main financial experience.
 
@@ -426,6 +448,8 @@ The product should also have a public-facing marketing and product website.
 
 The public experience should explain the company's ecosystem rather than merely advertise an app.
 
+The homepage should establish Morrow as a primary financial relationship before introducing secondary products. The story should move from everyday money to savings and goals, then to cards, credit, borrowing, investing, and supporting tools. Each section should explain a real customer job and show relevant product proof.
+
 Likely sections include:
 
 - homepage
@@ -449,7 +473,7 @@ Marketing content should explain actual product benefits and workflows rather th
 
 11. Brand Character
 
-The final company should feel:
+Morrow Bank should feel:
 
 - American
 - established
@@ -472,7 +496,7 @@ It should not feel like:
 
 The product should feel capable of becoming a household financial brand.
 
-The precise visual identity remains intentionally undecided at this stage.
+The detailed visual identity is governed by `BRAND_BRIEF.md`, but the product itself must remain recognizable as one American consumer-finance company across public pages, the authenticated experience, support, statements, and product discovery.
 
 ---
 

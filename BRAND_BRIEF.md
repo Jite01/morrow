@@ -6,7 +6,7 @@
 
 Pronunciation: **MOR-oh bank**.
 
-Morrow Bank is a fictional, digital-first U.S. consumer financial company for this project. It brings everyday banking, saving, spending, cards, financial organization, credit, investing, and borrowing into one coherent customer experience.
+Morrow Bank is a fictional, digital-first U.S. consumer bank for this project. It brings everyday banking, saving, spending, cards, financial organization, credit, investing, and borrowing into one coherent customer experience.
 
 The name is intentionally forward-looking without sounding futuristic. “Morrow” points to the next day and the next decision: pay today’s bills, understand today’s position, and make room for what comes next. The name should feel optimistic, but the product must remain grounded in real balances, real tradeoffs, and clear information.
 
@@ -58,6 +58,8 @@ Morrow Bank is an American consumer-finance brand built around the ordinary fina
 For everyday U.S. consumers who want less financial friction, Morrow Bank is the digital financial home that makes the current picture easier to understand and the next decision easier to make. It connects banking, saving, spending, credit, investing, and borrowing with clear language and useful context.
 
 Morrow is not a trading terminal, travel wallet, remittance service, crypto exchange, or luxury wealth brand. Its center of gravity is the customer’s ordinary financial life.
+
+The brand should carry the accessibility of a modern everyday bank and the breadth of a mature banking relationship. It should feel useful on payday, during a routine card purchase, while building savings, when reviewing credit, and when considering a larger financial decision.
 
 ## Brand Character
 
@@ -151,16 +153,21 @@ The visual system should feel like a confident American consumer institution tha
 
 ### Color character
 
-Use a restrained palette with one recognizable anchor color and a small number of semantic colors:
+Use a restrained palette with a stable institutional anchor, a recognizable violet product accent, and a small number of semantic colors:
 
 - **Morrow Ink:** deep blue-black for navigation, primary text, and high-trust surfaces.
-- **Daybreak Blue:** clear medium blue for links, primary actions, and selected states.
+- **Morrow Violet:** a confident purple for Morrow product surfaces, card and device imagery, selected product moments, and high-salience interactive states. It is distinctive, but it must not turn the entire site into a purple gradient field.
+- **Deep Violet:** a darker purple for controlled product panels, card backs, and contrast surfaces where white type is required.
+- **Violet Mist:** a pale purple tint for quiet product backgrounds and selected states.
+- **Daybreak Blue:** clear medium blue for links, primary actions, and informational states where violet would be too strong.
 - **Field Green:** muted green for savings progress and positive financial movement—not for every good feeling.
 - **Warm Paper:** soft off-white for public backgrounds and quiet authenticated surfaces.
 - **Sunlit Amber:** limited accent for goals, notices, and moments of forward motion.
 - **Signal Red:** reserved for errors, fraud, declines, and destructive actions.
 
-Color should support hierarchy and state, not produce a permanent gradient spectacle. Maintain accessible contrast in every state and pair color with labels, icons, or text.
+Morrow Ink and Warm Paper establish trust and readability. Morrow Violet gives the product its contemporary signature. Violet is not a semantic success color, and it must never be used to imply approval, safety, yield, or guaranteed progress. Field Green, Sunlit Amber, and Signal Red retain their state-specific meanings.
+
+Color should support hierarchy and state, not produce a permanent gradient spectacle. Maintain accessible contrast in every state and pair color with labels, icons, or text. Product media may be more expressive than the authenticated interface, but it must still read as the same bank.
 
 ### Typography personality
 
@@ -172,7 +179,7 @@ Avoid ultra-thin weights, novelty display fonts, all-caps financial jargon, and 
 
 Photography should be natural, lightly art-directed, and grounded in ordinary U.S. settings. Use real actions rather than smiling-at-phone poses. Give subjects room for copy and preserve believable texture.
 
-Product/UI media should do the explanatory work. Use original screens, card renders, and device compositions before reaching for decorative lifestyle imagery. Do not place a photo behind a balance, chart, or critical CTA if it reduces legibility.
+Product/UI media should do the explanatory work. Use original screens, card renders, and device compositions before reaching for decorative lifestyle imagery. Purple product media may lead product-proof moments, while warm human photography should carry trust and everyday context. Do not place a photo behind a balance, chart, or critical CTA if it reduces legibility.
 
 ### Card and product-render treatment
 
