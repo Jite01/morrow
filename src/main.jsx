@@ -236,10 +236,23 @@ const heroStoryScenes = [
   { eyebrow: 'The full picture', title: 'See the account, the card, and the next move together.', body: 'Keep available money, savings, card activity, and upcoming decisions connected.', label: 'Banking with context' },
   { eyebrow: 'Made for real life', title: 'Move through the money moments that matter.', body: 'From a routine card purchase to a larger plan, Morrow keeps the details close at hand.', label: 'Built around the next decision' },
 ];
+const heroStoryImageSources = [
+  '/media/morrow_hero_lightmode_4k.png',
+  '/media/morrow-dashboard-on-phone-with-card.png',
+  '/media/morrow-card-visa-payment.png',
+];
 
 function HeroStory({ navigate }) {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    heroStoryImageSources.forEach(source => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = source;
+    });
+  }, []);
 
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -263,13 +276,13 @@ function HeroStory({ navigate }) {
 
       <div className="hero-story-stage" aria-label="Morrow product story">
         <div className={`hero-story-scene hero-story-scene-human ${sceneIndex === 0 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 0}>
-          <img src="/media/morrow_hero_lightmode_4k.png" alt="A person holding a phone showing the Morrow account view." fetchPriority="high" decoding="async"/>
+          <img src="/media/morrow_hero_lightmode_4k.png" alt="A person holding a phone showing the Morrow account view." fetchPriority="high" loading="eager" decoding="async"/>
         </div>
         <div className={`hero-story-scene hero-story-scene-dashboard ${sceneIndex === 1 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 1}>
-          <img src="/media/morrow-dashboard-on-phone-with-card.png" alt="Morrow dashboard shown on a phone beside a Morrow card." decoding="async"/>
+          <img src="/media/morrow-dashboard-on-phone-with-card.png" alt="Morrow dashboard shown on a phone beside a Morrow card." loading="eager" decoding="async"/>
         </div>
         <div className={`hero-story-scene hero-story-scene-payment ${sceneIndex === 2 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 2}>
-          <img src="/media/morrow-card-visa-payment.png" alt="A Morrow card being used for a contactless payment." decoding="async"/>
+          <img src="/media/morrow-card-visa-payment.png" alt="A Morrow card being used for a contactless payment." loading="eager" decoding="async"/>
         </div>
       </div>
 
