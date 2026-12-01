@@ -185,9 +185,51 @@ function CardVisual({ frozen = false, virtual = false }) {
 
 function PublicHeader({ navigate, overlay = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const closeAndNavigate = (to) => { setMenuOpen(false); navigate(to); };
-  const menuLinks = [['Banking', '/banking'], ['Savings', '/savings'], ['Cards', '/cards'], ['Investing', '/investing'], ['Credit', '/credit'], ['Borrowing', '/borrowing'], ['Security', '/security'], ['Help', '/help']];
-  return <header className={`public-header ${overlay ? 'public-header-overlay' : ''}`}><div className="public-nav wrap"><RouteLink to="/" navigate={navigate} className="brand-link"><BrandMark /></RouteLink><nav className="public-links" aria-label="Primary navigation"><RouteLink to="/banking" navigate={navigate}>Banking</RouteLink><RouteLink to="/savings" navigate={navigate}>Savings</RouteLink><RouteLink to="/cards" navigate={navigate}>Cards</RouteLink><RouteLink to="/investing" navigate={navigate}>Investing</RouteLink><RouteLink to="/credit" navigate={navigate}>Credit</RouteLink><RouteLink to="/help" navigate={navigate}>Help</RouteLink></nav><div className="public-actions"><RouteLink to="/sign-in" navigate={navigate} className="button button-ghost">Sign in</RouteLink><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink></div><button className="mobile-menu" aria-label="Open menu" aria-expanded={menuOpen} aria-controls="public-mobile-menu" onClick={() => setMenuOpen(open => !open)}><Icon name={menuOpen ? 'close' : 'menu'}/></button></div>{menuOpen && <nav id="public-mobile-menu" className="public-mobile-menu wrap" aria-label="Mobile navigation">{menuLinks.map(([label, to]) => <button key={to} onClick={() => closeAndNavigate(to)}>{label}<Icon name="chevron" size={16}/></button>)}<div><Button variant="secondary" onClick={() => closeAndNavigate('/sign-in')}>Sign in</Button><Button onClick={() => closeAndNavigate('/open-account')}>Open an account</Button></div></nav>}</header>;
+  const [menuMode, setMenuMode] = useState('personal');
+  const closeMenu = () => setMenuOpen(false);
+  const closeAndNavigate = (to) => { closeMenu(); navigate(to); };
+  const productGroups = {
+    personal: [
+      { label: 'Everyday money', items: [{ label: 'Banking', detail: 'Checking, direct deposit, and money movement', to: '/banking' }, { label: 'Cards', detail: 'Debit cards, controls, and spending activity', to: '/cards' }] },
+      { label: 'Saving and investing', items: [{ label: 'Savings & goals', detail: 'Put money aside for what comes next', to: '/savings' }, { label: 'Investing', detail: 'Holdings, recurring investments, and context', to: '/investing' }] },
+      { label: 'Credit and borrowing', items: [{ label: 'Credit', detail: 'Score, factors, and monitoring', to: '/credit' }, { label: 'Personal loans', detail: 'See payment and total cost estimates', to: '/borrowing' }] },
+      { label: 'Help and protection', items: [{ label: 'Security', detail: 'Controls, alerts, and account review', to: '/security' }, { label: 'Help Center', detail: 'Practical guidance for the task at hand', to: '/help' }] },
+    ],
+    business: [
+      { label: 'Business banking', items: [{ label: 'Business account', detail: 'A clear home for business money' }, { label: 'Cash flow', detail: 'See what is coming in and going out' }] },
+      { label: 'Business tools', items: [{ label: 'Cards and spending', detail: 'Give spending the right controls' }, { label: 'Payments and invoices', detail: 'Make it easier to get paid' }] },
+      { label: 'Coming into the demo', items: [{ label: 'Business savings', detail: 'Set money aside for tax and plans' }, { label: 'Business support', detail: 'Talk through the next product need', to: '/help' }] },
+    ],
+  };
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (event) => { if (event.key === 'Escape') closeMenu(); };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
+
+  return <header className={`public-header ${overlay ? 'public-header-overlay' : ''}`}>
+    <div className="public-nav wrap">
+      <div className="public-nav-left">
+        <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close product menu' : 'Open product menu'} aria-expanded={menuOpen} aria-controls="public-product-menu" onClick={() => setMenuOpen(open => !open)}><Icon name={menuOpen ? 'close' : 'menu'} size={20}/></button>
+        <RouteLink to="/" navigate={navigate} className="brand-link"><BrandMark /></RouteLink>
+      </div>
+      <div className="public-actions"><RouteLink to="/sign-in" navigate={navigate} className="button button-ghost">Sign in</RouteLink></div>
+    </div>
+    {menuOpen && <nav id="public-product-menu" className="public-product-menu" aria-label="Morrow products">
+      <div className="public-product-menu-inner wrap">
+        <div className="menu-mode-switch" role="tablist" aria-label="Choose account type">
+          <button type="button" role="tab" aria-selected={menuMode === 'personal'} className={menuMode === 'personal' ? 'active' : ''} onClick={() => setMenuMode('personal')}>Personal</button>
+          <button type="button" role="tab" aria-selected={menuMode === 'business'} className={menuMode === 'business' ? 'active' : ''} onClick={() => setMenuMode('business')}>Business</button>
+        </div>
+        <div className="menu-content">
+          <div className="menu-groups">{productGroups[menuMode].map(group => <section className="menu-group" key={group.label}><span className="menu-group-label">{group.label}</span>{group.items.map(item => item.to ? <RouteLink className="menu-item" key={item.label} to={item.to} navigate={navigate}><span><b>{item.label}</b><small>{item.detail}</small></span><Icon name="chevron" size={16}/></RouteLink> : <div className="menu-item menu-item-muted" key={item.label}><span><b>{item.label}</b><small>{item.detail}</small></span><em>Coming next</em></div>)}</section>)}</div>
+          <aside className="menu-aside"><span className="eyebrow">{menuMode === 'personal' ? 'Your financial home' : 'For the work ahead'}</span><h2>{menuMode === 'personal' ? 'One clear place for the money in your life.' : 'A business view is taking shape.'}</h2><p>{menuMode === 'personal' ? 'Explore Morrow products by the job they help you do.' : 'Business banking, cash flow, cards, and payment tools will have their own focused experience.'}</p>{menuMode === 'personal' ? <RouteLink to="/open-account" navigate={navigate} className="button button-secondary" onClick={closeMenu}>Open an account <Icon name="chevron" size={16}/></RouteLink> : <RouteLink to="/help" navigate={navigate} className="button button-secondary" onClick={closeMenu}>Talk to support <Icon name="chevron" size={16}/></RouteLink>}</aside>
+        </div>
+      </div>
+    </nav>}
+  </header>;
 }
 
 function PublicHome({ navigate }) {
@@ -197,7 +239,7 @@ function PublicHome({ navigate }) {
     <main>
       <section className="hero hero-fullbleed">
         <figure className="hero-media">
-          <img src="/media/morrow_hero_lightmode.png" alt="A Morrow Bank app shown on a phone while someone reviews their money at home." fetchPriority="high" decoding="async"/>
+          <img src="/media/morrow_hero_lightmode_4k.png" alt="A Morrow Bank app shown on a phone while someone reviews their money at home." fetchPriority="high" decoding="async"/>
         </figure>
         <div className="hero-content wrap">
           <div className="hero-copy">
