@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { fixture } from './fixtures.js';
@@ -238,38 +238,19 @@ const heroStoryScenes = [
 ];
 
 function HeroStory({ navigate }) {
-  const storyRef = useRef(null);
-  const [progress, setProgress] = useState(0);
+  const [sceneIndex, setSceneIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const element = storyRef.current;
-      if (!element) return;
-      const scrollable = Math.max(1, element.offsetHeight - window.innerHeight);
-      const value = Math.min(1, Math.max(0, -element.getBoundingClientRect().top / scrollable));
-      setProgress(value);
-    };
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => setSceneIndex(current => (current + 1) % heroStoryScenes.length), 6500);
+    return () => window.clearInterval(timer);
+  }, [paused]);
 
-  const sceneIndex = progress < 0.34 ? 0 : progress < 0.67 ? 1 : 2;
   const scene = heroStoryScenes[sceneIndex];
 
-  return <section ref={storyRef} className="hero-scroll-story" style={{ '--hero-progress': progress }}>
-    <div className="hero-scroll-story-sticky">
+  return <section className="hero-slide-story" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div className="hero-slide-shell">
       <div className="hero-story-copy">
         <div className="hero-story-copy-inner">
           <div className="eyebrow"><span className="eyebrow-dot"/> {scene.eyebrow}</div>
@@ -290,11 +271,10 @@ function HeroStory({ navigate }) {
         <div className={`hero-story-scene hero-story-scene-payment ${sceneIndex === 2 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 2}>
           <img src="/media/morrow-card-visa-payment.png" alt="A Morrow card being used for a contactless payment." decoding="async"/>
         </div>
-        <div className="hero-story-stage-caption"><span>{scene.label}</span><small>Scroll to explore</small></div>
       </div>
 
-      <div className="hero-story-progress" aria-label="Hero story progress">
-        {heroStoryScenes.map((item, index) => <span key={item.label} className={sceneIndex === index ? 'is-active' : ''}><i/>{item.label}</span>)}
+      <div className="hero-slide-dots" role="tablist" aria-label="Hero slides">
+        {heroStoryScenes.map((item, index) => <button key={item.label} type="button" role="tab" aria-selected={sceneIndex === index} aria-label={`Show slide ${index + 1}`} className={sceneIndex === index ? 'is-active' : ''} onClick={() => setSceneIndex(index)}><span/></button>)}
       </div>
     </div>
   </section>;
@@ -309,12 +289,16 @@ function PublicHome({ navigate }) {
 
       <section className="logo-strip wrap"><span>Everyday banking, saving, credit, and more in one place.</span><div><RouteLink to="/banking" navigate={navigate} className="logo-pill">CHECKING</RouteLink><RouteLink to="/savings" navigate={navigate} className="logo-pill">SAVINGS</RouteLink><RouteLink to="/cards" navigate={navigate} className="logo-pill">CARDS</RouteLink><RouteLink to="/credit" navigate={navigate} className="logo-pill">CREDIT</RouteLink><RouteLink to="/investing" navigate={navigate} className="logo-pill">INVESTING</RouteLink></div></section>
 
-      <section className="public-section wrap" id="products">
-        <div className="section-intro"><div><div className="eyebrow">A bank for real life</div><h2>The essentials, together.</h2></div><p>Start with checking, then keep savings, cards, and longer-term plans in the same financial home.</p></div>
-        <div className="feature-grid">
-          <div className="feature-card feature-large sage-bg"><div className="feature-copy"><span className="feature-kicker">Savings & goals</span><h3>Give every goal a place to grow.</h3><p>Set aside money for the things ahead, with progress you can actually see.</p><RouteLink to="/savings" navigate={navigate} className="arrow-link">Explore savings <Icon name="chevron" size={15}/></RouteLink></div><div className="goal-visual"><GoalProgress percent={goalProgress(emergencyGoal)}/><div className="goal-visual-label"><span>{emergencyGoal.name}</span><b>{money(emergencyGoal.currentAmount, 0)} <small>of {money(emergencyGoal.targetAmount, 0)}</small></b></div></div></div>
-          <div className="feature-card dark-bg"><div className="feature-copy"><span className="feature-kicker">Morrow Checking</span><h3>Know what is ready to spend.</h3><p>Direct deposit, everyday purchases, and the next bill stay in view.</p><RouteLink to="/banking" navigate={navigate} className="arrow-link light-link">Explore checking <Icon name="chevron" size={15}/></RouteLink></div><div className="mini-flow"><div><span className="flow-icon"><Icon name="arrow" size={15}/></span><b>Paycheck</b><small>+{money(payrollTransaction.amount)}</small></div><i/><div><span className="flow-icon amber-icon"><Icon name="target" size={15}/></span><b>Goals</b><small>+{money(goalContribution)}</small></div></div></div>
-          <div className="feature-card blue-bg card-feature"><div className="feature-copy"><span className="feature-kicker">Morrow cards</span><h3>A card you can see, manage, and trust.</h3><RouteLink to="/cards" navigate={navigate} className="arrow-link light-link">See card controls <Icon name="chevron" size={15}/></RouteLink></div><div className="landing-card"><CardVisual/></div></div>
+      <section className="banking-features-section" id="products">
+        <div className="banking-features-inner wrap">
+          <h2>Everything you need to bank better.</h2>
+          <div className="banking-features-grid">
+            <article className="banking-feature-card"><div className="banking-feature-image"><img className="illustration-pig" src="/media/01.webp" alt="Pink piggy bank illustration" loading="lazy"/></div><p>Open a free bank account.<sup>°</sup></p></article>
+            <article className="banking-feature-card"><div className="banking-feature-image"><img className="illustration-cash" src="/media/02.webp" alt="Bundled wad of cash illustration" loading="lazy"/></div><p>Borrow cash when you need it.</p></article>
+            <article className="banking-feature-card"><div className="banking-feature-image"><img className="illustration-card" src="/media/03.png" alt="Purple Morrow card illustration" loading="lazy"/></div><p>Build credit as you spend.<sup>⁴</sup></p></article>
+            <article className="banking-feature-card"><div className="banking-feature-image"><img className="illustration-wallet" src="/media/04.webp" alt="Purple envelope containing cash illustration" loading="lazy"/></div><p>Get paid up to 2 days early.<sup>²</sup></p></article>
+          </div>
+          <p className="banking-features-note"><sup>°</sup>Loans and optional services have fees.</p>
         </div>
       </section>
 
