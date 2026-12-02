@@ -253,7 +253,7 @@ const pressMarks = [
 
 function PressCarousel() {
   return <section className="press-strip wrap" aria-label="Featured in">
-    <div className="press-strip-heading"><span className="eyebrow">Featured in</span></div>
+    <div className="press-strip-heading"><span className="eyebrow">As seen on</span></div>
     <div className="press-carousel">
       <div className="press-carousel-track">
         {[0, 1].map(copy => <div className="press-carousel-group" aria-hidden={copy === 1} key={copy}>
