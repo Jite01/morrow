@@ -241,45 +241,25 @@ const heroStoryImageSources = [
   ...heroStoryScenes.map(scene => scene.image),
 ];
 
-const pressSlides = [
-  [
-    ['Fast Company', '/media/press/fastcompany.svg'],
-    ['Business Insider', '/media/press/businessinsider.svg'],
-    ['The Wall Street Journal', '/media/press/wallstreetjournal.svg'],
-    ['CNBC Select', '/media/press/select.svg'],
-  ],
-  [
-    ['Forbes', '/media/press/forbes.svg'],
-    ['NerdWallet', '/media/press/nerdwallet.svg'],
-    ['USA TODAY', '/media/press/usatoday.svg'],
-    ['Fast Company', '/media/press/fastcompany.svg'],
-  ],
-  [
-    ['Business Insider', '/media/press/businessinsider.svg'],
-    ['The Wall Street Journal', '/media/press/wallstreetjournal.svg'],
-    ['CNBC Select', '/media/press/select.svg'],
-    ['Forbes', '/media/press/forbes.svg'],
-  ],
+const pressMarks = [
+  ['Fast Company', '/media/press/fastcompany.svg'],
+  ['Business Insider', '/media/press/businessinsider.svg'],
+  ['The Wall Street Journal', '/media/press/wallstreetjournal.svg'],
+  ['CNBC', '/media/press/cnbc.svg'],
+  ['Forbes', '/media/press/forbes.svg'],
+  ['NerdWallet', '/media/press/nerdwallet.svg'],
+  ['USA TODAY', '/media/press/usatoday.svg'],
 ];
 
 function PressCarousel() {
-  const [slideIndex, setSlideIndex] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = window.setInterval(() => setSlideIndex(current => (current + 1) % pressSlides.length), 4200);
-    return () => window.clearInterval(timer);
-  }, []);
-
   return <section className="press-strip wrap" aria-label="Featured in">
     <div className="press-strip-heading"><span className="eyebrow">Featured in</span></div>
-    <div className="press-carousel" aria-live="polite">
-      <div className="press-carousel-slide" key={slideIndex}>
-        {pressSlides[slideIndex].map(([label, source]) => <div className="press-logo-frame" key={`${slideIndex}-${label}`}><img src={source} alt={label}/></div>)}
+    <div className="press-carousel">
+      <div className="press-carousel-track">
+        {[0, 1].map(copy => <div className="press-carousel-group" aria-hidden={copy === 1} key={copy}>
+          {pressMarks.map(([label, source]) => <div className="press-logo-frame" key={`${copy}-${label}`}><img src={source} alt={copy === 1 ? '' : label}/></div>)}
+        </div>)}
       </div>
-    </div>
-    <div className="press-carousel-dots" role="tablist" aria-label="Featured publication slides">
-      {pressSlides.map((slide, index) => <button type="button" role="tab" aria-selected={slideIndex === index} aria-label={`Show featured publication slide ${index + 1}`} className={slideIndex === index ? 'is-active' : ''} onClick={() => setSlideIndex(index)} key={index}><span/></button>)}
     </div>
   </section>;
 }
