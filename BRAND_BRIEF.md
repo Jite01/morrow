@@ -141,7 +141,7 @@ Money is practical, personal, and connected to real life. Morrow should neither 
 
 ### Preferred CTA language
 
-Use `Open an account`, `Get started`, `See how it works`, `Explore savings`, `View your options`, `Move money`, `Create a goal`, `Review transfer`, `View details`, `Freeze card`, `Contact support`, and `Download statement`.
+Use `Open an account`, `Get started`, `Explore products`, `Explore savings`, `View your options`, `Move money`, `Create a goal`, `Review transfer`, `View details`, `Freeze card`, `Contact support`, and `Download statement`.
 
 Avoid `Unlock`, `Claim`, `Activate your potential`, `Join the revolution`, and `Start winning`.
 
@@ -238,10 +238,11 @@ These examples establish direction. They are not a final copy deck and must be r
 
 ### Homepage
 
-- **Headline:** Your money, ready for what’s next.
-- **Subheadline:** Morrow Bank brings checking, saving, spending, and long-term plans into one clear view.
-- **Primary CTA:** Open an account
-- **Secondary CTA:** See how it works
+- **Eyebrow:** Everyday banking, made clearer.
+- **Headline:** Banking that keeps your next move clear.
+- **Subheadline:** Morrow brings checking, savings, cards, credit, and investing together in one place.
+- **Primary CTA:** Get started
+- **Secondary CTA:** Explore products
 
 ### Product pages
 

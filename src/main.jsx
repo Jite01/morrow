@@ -232,14 +232,13 @@ function PublicHeader({ navigate, overlay = false }) {
 }
 
 const heroStoryScenes = [
-  { eyebrow: 'Money that makes sense', title: 'Your money, ready for what’s next.', body: 'Morrow brings checking, saving, spending, and long-term plans into one clear view.', label: 'A clearer everyday view' },
-  { eyebrow: 'The full picture', title: 'See the account, the card, and the next move together.', body: 'Keep available money, savings, card activity, and upcoming decisions connected.', label: 'Banking with context' },
-  { eyebrow: 'Made for real life', title: 'Move through the money moments that matter.', body: 'From a routine card purchase to a larger plan, Morrow keeps the details close at hand.', label: 'Built around the next decision' },
+  { eyebrow: 'Everyday banking, made clearer', title: 'Banking that keeps your next move clear.', body: 'Morrow brings checking, savings, cards, credit, and investing together in one place.', label: 'A clear financial home', image: '/media/morrow_hero_lightmode_4k.png' },
+  { eyebrow: 'One clear view', title: 'The money you use, organized around real life.', body: 'See what is available, what is saved, and what needs your attention next.', label: 'The full picture', image: '/media/slideshow2.png' },
+  { eyebrow: 'Made for real life', title: 'Move through the money moments that matter.', body: 'From a routine card purchase to a larger plan, Morrow keeps the details close at hand.', label: 'Built around the next decision', image: '/media/morrow-card-visa-payment.png' },
+  { eyebrow: 'Ready for what comes next', title: 'Make room for the plans ahead.', body: 'Build a stronger everyday money system with useful products and clear context.', label: 'Built for the next step', image: '/media/slideshow4.png' },
 ];
 const heroStoryImageSources = [
-  '/media/morrow_hero_lightmode_4k.png',
-  '/media/morrow-dashboard-on-phone-with-card.png',
-  '/media/morrow-card-visa-payment.png',
+  ...heroStoryScenes.map(scene => scene.image),
 ];
 
 function HeroStory({ navigate }) {
@@ -256,7 +255,7 @@ function HeroStory({ navigate }) {
 
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = window.setInterval(() => setSceneIndex(current => (current + 1) % heroStoryScenes.length), 6500);
+    const timer = window.setInterval(() => setSceneIndex(current => (current + 1) % heroStoryScenes.length), 5000);
     return () => window.clearInterval(timer);
   }, [paused]);
 
@@ -269,8 +268,7 @@ function HeroStory({ navigate }) {
           <div className="eyebrow"><span className="eyebrow-dot"/> {scene.eyebrow}</div>
           <h1>{scene.title}</h1>
           <p className="hero-lede">{scene.body}</p>
-          <div className="hero-actions"><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink><RouteLink to="/banking" navigate={navigate} className="text-button"><span className="play-button"><Icon name="play" size={12}/></span> See how it works</RouteLink></div>
-          <div className="hero-trust"><span><Icon name="lock" size={15}/> Built for everyday money</span><span><Icon name="check" size={15}/> Dates and status stay in view</span></div>
+          <div className="hero-actions"><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Get started <Icon name="chevron" size={16}/></RouteLink><RouteLink to="/banking" navigate={navigate} className="text-button">Explore products <Icon name="chevron" size={15}/></RouteLink></div>
         </div>
       </div>
 
@@ -279,10 +277,13 @@ function HeroStory({ navigate }) {
           <img src="/media/morrow_hero_lightmode_4k.png" alt="A person holding a phone showing the Morrow account view." fetchPriority="high" loading="eager" decoding="async"/>
         </div>
         <div className={`hero-story-scene hero-story-scene-dashboard ${sceneIndex === 1 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 1}>
-          <img src="/media/morrow-dashboard-on-phone-with-card.png" alt="Morrow dashboard shown on a phone beside a Morrow card." loading="eager" decoding="async"/>
+          <img src="/media/slideshow2.png" alt="Morrow banking app and debit card shown together." loading="eager" decoding="async"/>
         </div>
         <div className={`hero-story-scene hero-story-scene-payment ${sceneIndex === 2 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 2}>
           <img src="/media/morrow-card-visa-payment.png" alt="A Morrow card being used for a contactless payment." loading="eager" decoding="async"/>
+        </div>
+        <div className={`hero-story-scene hero-story-scene-four ${sceneIndex === 3 ? 'is-active' : ''}`} aria-hidden={sceneIndex !== 3}>
+          <img src="/media/slideshow4.png" alt="A customer holding a Morrow card beside a phone." loading="eager" decoding="async"/>
         </div>
       </div>
 
@@ -319,7 +320,7 @@ function PublicHome({ navigate }) {
 
       <section className="trust-band" id="trust"><div className="wrap trust-inner"><div><div className="eyebrow light-eyebrow">Security you can use</div><h2>Clear controls when something needs attention.</h2><p>Review account activity, manage your card, and find a specific next step when something does not look right.</p><RouteLink to="/security" navigate={navigate} className="arrow-link light-link">Explore security <Icon name="chevron" size={15}/></RouteLink></div><div className="trust-controls"><div><Icon name="shield" size={20}/><span><b>Card controls</b><small>Freeze or unfreeze from your account</small></span></div><div><Icon name="bell" size={20}/><span><b>Account alerts</b><small>Review changes and pending activity</small></span></div><div><Icon name="user" size={20}/><span><b>Help Center</b><small>Find guidance for a specific task</small></span></div></div></div></section>
 
-      <section className="final-cta wrap"><div><div className="eyebrow">Start with Morrow Checking</div><h2>Make the current picture easier to understand.</h2><p>Open a fictional demo account and explore what comes next.</p></div><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink></section>
+      <section className="final-cta wrap"><div><div className="eyebrow">Start with Morrow Checking</div><h2>Make the current picture easier to understand.</h2><p>Start with checking, then bring saving, spending, and planning into one place.</p></div><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Get started <Icon name="chevron" size={16}/></RouteLink></section>
     </main>
     <footer className="public-footer wrap"><BrandMark compact/><div className="footer-links"><RouteLink to="/banking" navigate={navigate}>Products</RouteLink><RouteLink to="/security" navigate={navigate}>Security</RouteLink><RouteLink to="/help" navigate={navigate}>Help</RouteLink><span>© 2026 Morrow Bank</span></div></footer>
   </div>;

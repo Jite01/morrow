@@ -446,9 +446,9 @@ The data itself contributes to the credibility of the product.
 
 The product should also have a public-facing marketing and product website.
 
-The public experience should explain the company's ecosystem rather than merely advertise an app.
+The public experience should explain the company's ecosystem rather than merely advertise an app. It should present Morrow as a ready consumer banking relationship, not as an experimental product demo.
 
-The homepage should establish Morrow as a primary financial relationship before introducing secondary products. The story should move from everyday money to savings and goals, then to cards, credit, borrowing, investing, and supporting tools. Each section should explain a real customer job and show relevant product proof.
+The homepage should establish Morrow as a primary financial relationship before introducing secondary products. The story should move from everyday money to savings and goals, then to cards, credit, borrowing, investing, and supporting tools. Each section should explain a real customer job and show relevant product proof. The hero should lead with a concrete everyday-banking proposition and a clear path to get started; it should not frame the site as a demo or lead with unsupported rewards claims.
 
 Likely sections include:
 
