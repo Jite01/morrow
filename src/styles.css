@@ -990,21 +990,26 @@ a { color:inherit; text-decoration:none; }
 .press-carousel-track {
   display:flex;
   width:max-content;
-  animation:press-marquee 34s linear infinite;
+  animation:press-marquee 42s linear infinite;
 }
 
 .press-carousel-group {
-  display:flex;
+  --press-cell:180px;
+  --press-gap:20px;
+  display:grid;
+  grid-template-columns:repeat(7, var(--press-cell));
   flex:0 0 auto;
   align-items:center;
-  gap:34px;
-  padding-right:34px;
+  column-gap:var(--press-gap);
+  width:max-content;
+  margin-right:var(--press-gap);
 }
 
 .press-logo-frame {
   display:grid;
   place-items:center;
-  flex:0 0 170px;
+  width:var(--press-cell);
+  min-width:0;
   height:50px;
   padding:8px 14px;
   overflow:hidden;
@@ -1013,7 +1018,7 @@ a { color:inherit; text-decoration:none; }
 .press-logo-frame img {
   display:block;
   width:auto;
-  max-width:100%;
+  max-width:calc(100% - 10px);
   max-height:30px;
   object-fit:contain;
 }
@@ -1030,17 +1035,15 @@ a { color:inherit; text-decoration:none; }
   }
   .press-carousel { margin-top:19px; }
   .press-carousel-track {
-    animation-duration:27s;
+    animation-duration:34s;
   }
   .press-carousel-group {
-    gap:18px;
-    padding-right:18px;
+    --press-cell:160px;
+    --press-gap:16px;
   }
   .press-logo-frame {
-    flex-basis:170px;
     height:36px;
     padding:6px 8px;
-    overflow:hidden;
   }
   .press-logo-frame img {
     max-width:125px;
