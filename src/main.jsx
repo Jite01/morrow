@@ -214,7 +214,7 @@ function PublicHeader({ navigate, overlay = false }) {
         <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close product menu' : 'Open product menu'} aria-expanded={menuOpen} aria-controls="public-product-menu" onClick={() => setMenuOpen(open => !open)}><Icon name={menuOpen ? 'close' : 'menu'} size={20}/></button>
         <RouteLink to="/" navigate={navigate} className="brand-link"><BrandMark /></RouteLink>
       </div>
-      <div className="public-actions"><RouteLink to="/sign-in" navigate={navigate} className="button button-ghost">Sign in</RouteLink></div>
+      <div className="public-actions"><RouteLink to="/sign-in" navigate={navigate} className="public-login-link">Login</RouteLink><RouteLink to="/open-account" navigate={navigate} className="button button-primary public-get-started">Get started <Icon name="chevron" size={15}/></RouteLink></div>
     </div>
     {menuOpen && <nav id="public-product-menu" className="public-product-menu" aria-label="Morrow products">
       <div className="public-product-menu-inner wrap">
@@ -243,32 +243,46 @@ const heroStoryImageSources = [
 
 function HeroStory({ navigate }) {
   const [sceneIndex, setSceneIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [email, setEmail] = useState('');
+  const [slidesReady, setSlidesReady] = useState(false);
 
   useEffect(() => {
+    let remaining = heroStoryImageSources.length;
+    let cancelled = false;
+    const markReady = () => {
+      remaining -= 1;
+      if (!cancelled && remaining === 0) setSlidesReady(true);
+    };
     heroStoryImageSources.forEach(source => {
       const image = new Image();
       image.decoding = 'async';
+      image.onload = markReady;
+      image.onerror = markReady;
       image.src = source;
     });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!slidesReady || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(() => setSceneIndex(current => (current + 1) % heroStoryScenes.length), 5000);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [slidesReady]);
 
   const scene = heroStoryScenes[sceneIndex];
 
-  return <section className="hero-slide-story" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+  return <section className="hero-slide-story">
     <div className="hero-slide-shell">
       <div className="hero-story-copy">
         <div className="hero-story-copy-inner">
           <div className="eyebrow"><span className="eyebrow-dot"/> {scene.eyebrow}</div>
           <h1>{scene.title}</h1>
           <p className="hero-lede">{scene.body}</p>
-          <div className="hero-actions"><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Get started <Icon name="chevron" size={16}/></RouteLink><RouteLink to="/banking" navigate={navigate} className="text-button">Explore products <Icon name="chevron" size={15}/></RouteLink></div>
+          <form className="hero-email-form" onSubmit={event => { event.preventDefault(); navigate('/open-account'); }}>
+            <label className="sr-only" htmlFor="hero-email">Email address</label>
+            <input id="hero-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Enter your email" autoComplete="email" required/>
+            <button type="submit" className="button button-primary">Get started <Icon name="chevron" size={15}/></button>
+          </form>
         </div>
       </div>
 
@@ -309,7 +323,7 @@ function PublicHome({ navigate }) {
           <div className="banking-features-grid">
             <article className="banking-feature-card"><div className="banking-feature-image"><img className="illustration-pig" src="/media/01.webp" alt="Pink piggy bank illustration" loading="lazy"/></div><p>Open a free bank account.<sup>°</sup></p></article>
             <article className="banking-feature-card"><div className="banking-feature-image"><img className="illustration-cash" src="/media/02.webp" alt="Bundled wad of cash illustration" loading="lazy"/></div><p>Borrow cash when you need it.</p></article>
-            <article className="banking-feature-card"><div className="banking-feature-image"><img className="illustration-card" src="/media/03.png" alt="Purple Morrow card illustration" loading="lazy"/></div><p>Build credit as you spend.<sup>⁴</sup></p></article>
+            <article className="banking-feature-card"><div className="banking-feature-image"><img className="illustration-card" src="/media/03-transparent.png" alt="Purple Morrow card illustration" loading="lazy"/></div><p>Build credit as you spend.<sup>⁴</sup></p></article>
             <article className="banking-feature-card"><div className="banking-feature-image"><img className="illustration-wallet" src="/media/04.webp" alt="Purple envelope containing cash illustration" loading="lazy"/></div><p>Get paid up to 2 days early.<sup>²</sup></p></article>
           </div>
           <p className="banking-features-note"><sup>°</sup>Loans and optional services have fees.</p>
