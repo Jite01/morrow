@@ -60,6 +60,15 @@ const publicProducts = {
   help: { eyebrow: 'Help Center', title: 'Get practical guidance for the account task in front of you.', description: 'Find clear help for transfers, cards, statements, and account security.', proof: 'Support content should explain what happened, what it means, and what you can do next.', points: [['Answers tied to a task', 'Start with a transfer, card, statement, or account-security question.'], ['Plain next steps', 'Guidance names timing, status, and the action a customer can take.'], ['Help that stays connected', 'Article guidance should point back to the right product control when one exists.']], story: { eyebrow: 'The help moment', title: 'When a financial task is confusing, the answer should be specific.', body: 'Support is part of the product experience: explain the status, name the next step, and connect the customer back to the relevant control.', steps: [['Name the task', 'Search or browse by transfer, card, document, or security topic.'], ['Read the status', 'Guidance explains what a pending, frozen, or unavailable state means.'], ['Take the next step', 'Return to the right product area when an action is available.']], next: ['Open Help in the app', '/app/help'] } },
 };
 
+publicProducts.international = {
+  eyebrow: 'International transfers',
+  title: 'See what your money could become across borders.',
+  description: 'Explore exchange rates, destination currencies, and transfer details in a calm visual preview.',
+  proof: 'This is a visual product concept. No real transfer is initiated and rates are illustrative.',
+  points: [['A clear conversion', 'Compare a U.S. dollar amount with a selected destination currency.'], ['The destination in view', 'Keep the country, currency, and estimated amount together before the next step.'], ['A considered transfer', 'Real transfers would show timing, fees, limits, and confirmation before sending.']],
+  story: { eyebrow: 'The transfer moment', title: 'A money movement experience should make the destination feel clear.', body: 'This visual concept explores the kind of international transfer product Morrow could offer later. It is not a live financial service.', steps: [['Choose the currency', 'Start with a destination and a clearly labeled illustrative rate.'], ['Review the estimate', 'See the amount, conversion, and destination before any confirmation.'], ['Keep the conditions visible', 'Timing, fees, and availability would belong beside the action.']], next: ['Explore banking', '/banking'] },
+};
+
 const externalMedia = [
   { id: 'revolut-life', company: 'Revolut', category: 'Borrowing / bills', title: 'Show the decision around the financial product.', source: '/media/revolut-bills.png', sourcePage: 'https://www.revolut.com/en-US/', alt: 'External reference showing a person and an upcoming household bill', kind: 'photo' },
   { id: 'monzo-hero', company: 'Monzo', category: 'Everyday banking / human context', title: 'Let the account begin with a real day, then prove it with product detail.', source: '/media/monzo-hero.avif', sourcePage: 'https://monzo.com/current-account/personal', alt: 'External reference showing a person relaxing at home with a newspaper and coffee', kind: 'photo' },
@@ -110,8 +119,8 @@ function useBrowserPath() {
   return [pathname, navigate];
 }
 
-function RouteLink({ to, navigate, className = '', children }) {
-  return <a className={className} href={to} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate(to); }}>{children}</a>;
+function RouteLink({ to, navigate, className = '', children, onClick }) {
+  return <a className={className} href={to} onClick={(event) => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); onClick?.(event); navigate(to); }}>{children}</a>;
 }
 
 function Icon({ name, size = 18, stroke = 1.8 }) {
@@ -186,18 +195,37 @@ function CardVisual({ frozen = false, virtual = false }) {
 function PublicHeader({ navigate, overlay = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMode, setMenuMode] = useState('personal');
+  const [activeMenu, setActiveMenu] = useState('banking');
   const closeMenu = () => setMenuOpen(false);
-  const closeAndNavigate = (to) => { closeMenu(); navigate(to); };
+  const menuSelectionLabels = { banking: ['Checking and Savings', 'wallet'], cards: ['Credit Cards', 'card'], investing: ['Investing', 'chart'], credit: ['Credit', 'shield'], borrowing: ['Personal Loans', 'percent'], more: ['Resources', 'spark'] };
+  const desktopMenuItems = [
+    ['banking', 'Banking'],
+    ['cards', 'Cards'],
+    ['investing', 'Investing'],
+    ['credit', 'Credit'],
+    ['borrowing', 'Borrowing'],
+    ['more', 'More'],
+  ];
   const productGroups = {
     personal: [
-      { label: 'Everyday money', items: [{ label: 'Checking', detail: 'Direct deposit, available money, and activity', to: '/banking' }, { label: 'Savings & goals', detail: 'Put money aside for what comes next', to: '/savings' }, { label: 'Cards', detail: 'Debit cards, controls, and spending activity', to: '/cards' }, { label: 'Move money', detail: 'Transfer money and review timing', to: '/app/move-money' }] },
-      { label: 'Plan ahead', items: [{ label: 'Credit', detail: 'Score, factors, and monitoring', to: '/credit' }, { label: 'Personal loans', detail: 'See payment and total cost estimates', to: '/borrowing' }, { label: 'Investing', detail: 'Holdings, recurring investments, and context', to: '/investing' }] },
-      { label: 'Understand and protect', items: [{ label: 'Spending insights', detail: 'See cash flow and recurring expenses', to: '/app/insights' }, { label: 'Security', detail: 'Controls, alerts, and account review', to: '/security' }, { label: 'Help Center', detail: 'Practical guidance for the task at hand', to: '/help' }] },
+      { nav: 'banking', label: 'Banking products', items: [{ label: 'Checking', detail: 'Direct deposit, available money, and activity', to: '/banking' }, { label: 'Savings', detail: 'A clear home for money set aside', to: '/savings' }, { label: 'Goals', detail: 'Save toward a target and a date', to: '/savings' }, { label: 'Move money', detail: 'Transfer money and review timing', to: '/app/move-money' }, { label: 'International transfers', detail: 'Explore exchange and transfer concepts', to: '/international' }] },
+      { nav: 'banking', label: 'Tools & calculators', items: [{ label: 'APY calculator', detail: 'See how a rate may affect savings' }, { label: 'Emergency fund calculator', detail: 'Estimate a useful reserve target' }] },
+      { nav: 'banking', label: 'Related resources', items: [{ label: 'Find an ATM', detail: 'Locate an in-network cash machine' }, { label: 'What is APY?', detail: 'Understand the annual percentage yield' }] },
+      { nav: 'cards', label: 'Card products', items: [{ label: 'Morrow Debit Card', detail: 'Everyday spending and card controls', to: '/cards' }, { label: 'Morrow Credit Card', detail: 'Credit-building and payment context', to: '/cards' }, { label: 'Virtual card', detail: 'A digital card for online spending' }] },
+      { nav: 'cards', label: 'Card resources', items: [{ label: 'Manage card controls', detail: 'Freeze, unfreeze, and review activity', to: '/app/cards' }, { label: 'Card payment help', detail: 'Understand payments, status, and timing', to: '/help' }] },
+      { nav: 'investing', label: 'Investing products', items: [{ label: 'Morrow Investing', detail: 'Holdings, cash, and portfolio context', to: '/investing' }, { label: 'Stocks & ETFs', detail: 'Explore long-term investing concepts' }, { label: 'Recurring investing', detail: 'Review a considered investing schedule' }] },
+      { nav: 'investing', label: 'Investing resources', items: [{ label: 'Investing insights', detail: 'Learn what a chart and holding show' }, { label: 'Stocks analysis', detail: 'Review a simulated analysis view' }] },
+      { nav: 'credit', label: 'Credit products', items: [{ label: 'Credit score', detail: 'See your score with useful context', to: '/credit' }, { label: 'Credit monitoring', detail: 'Review changes and important alerts' }, { label: 'Credit factors', detail: 'Understand what can affect a score' }] },
+      { nav: 'credit', label: 'Credit resources', items: [{ label: 'Credit education', detail: 'Plain-language guidance before action' }, { label: 'Credit card options', detail: 'Explore a product when it is relevant', to: '/cards' }] },
+      { nav: 'borrowing', label: 'Borrowing products', items: [{ label: 'Personal loans', detail: 'See payment and total cost estimates', to: '/borrowing' }, { label: 'Auto financing', detail: 'A future product for a larger purchase' }] },
+      { nav: 'borrowing', label: 'Borrowing resources', items: [{ label: 'Loan calculator', detail: 'Compare payment, term, and total interest' }, { label: 'Borrowing education', detail: 'Understand the full cost before applying' }] },
+      { nav: 'more', label: 'Understand your money', items: [{ label: 'Spending insights', detail: 'See cash flow and recurring expenses', to: '/app/insights' }, { label: 'Security', detail: 'Controls, alerts, and account review', to: '/security' }] },
+      { nav: 'more', label: 'Support & resources', items: [{ label: 'Help Center', detail: 'Practical guidance for the task at hand', to: '/help' }, { label: 'About Morrow', detail: 'The company and the product philosophy' }, { label: 'Statements & documents', detail: 'Find account records and tax documents' }] },
     ],
     business: [
-      { label: 'Business banking', items: [{ label: 'Business account', detail: 'A clear home for business money' }, { label: 'Cash flow', detail: 'See what is coming in and going out' }] },
-      { label: 'Business tools', items: [{ label: 'Cards and spending', detail: 'Give spending the right controls' }, { label: 'Payments and invoices', detail: 'Make it easier to get paid' }] },
-      { label: 'Coming into the demo', items: [{ label: 'Business savings', detail: 'Set money aside for tax and plans' }, { label: 'Business support', detail: 'Talk through the next product need', to: '/help' }] },
+      { nav: 'banking', label: 'Business banking', items: [{ label: 'Business account', detail: 'A clear home for business money' }, { label: 'Cash flow', detail: 'See what is coming in and going out' }] },
+      { nav: 'banking', label: 'Business tools', items: [{ label: 'Cards and spending', detail: 'Give spending the right controls' }, { label: 'Payments and invoices', detail: 'Make it easier to get paid' }] },
+      { nav: 'more', label: 'Business resources', items: [{ label: 'Business savings', detail: 'Set money aside for tax and plans' }, { label: 'Business support', detail: 'Talk through the next product need', to: '/help' }] },
     ],
   };
 
@@ -208,23 +236,27 @@ function PublicHeader({ navigate, overlay = false }) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
-  return <header className={`public-header ${overlay ? 'public-header-overlay' : ''}`}>
+  return <header className={`public-header ${overlay ? 'public-header-overlay' : ''}`} onMouseLeave={() => { if (window.innerWidth > 820) closeMenu(); }}>
+    <div className="public-utility-bar"><div className="public-utility-inner wrap"><div className="public-audience-switch"><button className={menuMode === 'personal' ? 'active' : ''} type="button" onClick={() => { setMenuMode('personal'); setMenuOpen(false); }}>Personal</button><button className={menuMode === 'business' ? 'active' : ''} type="button" onClick={() => { setMenuMode('business'); setActiveMenu('banking'); setMenuOpen(false); }}>Business</button><button type="button">At Work</button></div><span>Support</span></div></div>
     <div className="public-nav wrap">
       <div className="public-nav-left">
-        <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close product menu' : 'Open product menu'} aria-expanded={menuOpen} aria-controls="public-product-menu" onClick={() => setMenuOpen(open => !open)}><Icon name={menuOpen ? 'close' : 'menu'} size={20}/></button>
+          <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close product menu' : 'Open product menu'} aria-expanded={menuOpen} aria-controls="public-product-menu" onClick={() => setMenuOpen(open => { if (!open) setActiveMenu(null); return !open; })}><Icon name={menuOpen ? 'close' : 'menu'} size={20}/></button>
         <RouteLink to="/" navigate={navigate} className="brand-link"><BrandMark /></RouteLink>
       </div>
+        <nav className="public-desktop-links" aria-label="Morrow products">
+          {desktopMenuItems.map(([id, label]) => <button type="button" key={id} aria-expanded={menuOpen && activeMenu === id} onMouseEnter={() => { setActiveMenu(id); setMenuOpen(true); }} onFocus={() => { setActiveMenu(id); setMenuOpen(true); }} onClick={() => { setActiveMenu(id); setMenuOpen(true); }}>{label}<Icon name="chevron" size={13}/></button>)}
+        </nav>
       <div className="public-actions"><RouteLink to="/sign-in" navigate={navigate} className="public-login-link">Login</RouteLink><RouteLink to="/open-account" navigate={navigate} className="button button-primary public-get-started">Get started <Icon name="chevron" size={15}/></RouteLink></div>
     </div>
     {menuOpen && <nav id="public-product-menu" className="public-product-menu" aria-label="Morrow products">
       <div className="public-product-menu-inner wrap">
         <div className="menu-mode-switch" role="tablist" aria-label="Choose account type">
           <button type="button" role="tab" aria-selected={menuMode === 'personal'} className={menuMode === 'personal' ? 'active' : ''} onClick={() => setMenuMode('personal')}>Personal</button>
-          <button type="button" role="tab" aria-selected={menuMode === 'business'} className={menuMode === 'business' ? 'active' : ''} onClick={() => setMenuMode('business')}>Business</button>
+          <button type="button" role="tab" aria-selected={menuMode === 'business'} className={menuMode === 'business' ? 'active' : ''} onClick={() => { setMenuMode('business'); if (activeMenu && !['banking', 'more'].includes(activeMenu)) setActiveMenu('banking'); }}>Business</button>
         </div>
         <div className="menu-content">
-          <div className="menu-groups">{productGroups[menuMode].map(group => <section className="menu-group" key={group.label}><span className="menu-group-label">{group.label}</span>{group.items.map(item => item.to ? <RouteLink className="menu-item" key={item.label} to={item.to} navigate={navigate}><span><b>{item.label}</b><small>{item.detail}</small></span><Icon name="chevron" size={16}/></RouteLink> : <div className="menu-item menu-item-muted" key={item.label}><span><b>{item.label}</b><small>{item.detail}</small></span><em>Coming next</em></div>)}</section>)}</div>
-          <aside className="menu-aside"><span className="eyebrow">{menuMode === 'personal' ? 'Your financial home' : 'For the work ahead'}</span><h2>{menuMode === 'personal' ? 'One clear place for the money in your life.' : 'A business view is taking shape.'}</h2><p>{menuMode === 'personal' ? 'Explore Morrow products by the job they help you do.' : 'Business banking, cash flow, cards, and payment tools will have their own focused experience.'}</p>{menuMode === 'personal' ? <RouteLink to="/open-account" navigate={navigate} className="button button-secondary" onClick={closeMenu}>Open an account <Icon name="chevron" size={16}/></RouteLink> : <RouteLink to="/help" navigate={navigate} className="button button-secondary" onClick={closeMenu}>Talk to support <Icon name="chevron" size={16}/></RouteLink>}</aside>
+          <aside className="menu-selection"><button type="button" aria-label={`Open ${menuSelectionLabels[activeMenu || 'banking'][0]}`}><span><Icon name={menuSelectionLabels[activeMenu || 'banking'][1]} size={17}/><b>{menuSelectionLabels[activeMenu || 'banking'][0]}</b></span><Icon name="chevron" size={17}/></button></aside>
+          <div className="menu-groups">{productGroups[menuMode].filter(group => !activeMenu || group.nav === activeMenu).map(group => <section className="menu-group" key={`${group.nav}-${group.label}`}><span className="menu-group-label">{group.label}</span>{group.items.map(item => item.to ? <RouteLink className="menu-item" key={item.label} to={item.to} navigate={navigate} onClick={closeMenu}><span><b>{item.label}</b><small>{item.detail}</small></span><Icon name="chevron" size={16}/></RouteLink> : <div className="menu-item menu-item-muted" key={item.label}><span><b>{item.label}</b><small>{item.detail}</small></span><em>Coming next</em></div>)}</section>)}</div>
         </div>
       </div>
     </nav>}
@@ -363,6 +395,23 @@ function PublicHome({ navigate }) {
   </div>;
 }
 
+function InternationalTransferMedia() {
+  const [amount, setAmount] = useState('1000');
+  const [currency, setCurrency] = useState('EUR');
+  const rates = { EUR: 0.92, GBP: 0.79, JPY: 151.4, CAD: 1.36 };
+  const symbols = { EUR: '€', GBP: '£', JPY: '¥', CAD: 'C$' };
+  const converted = (Number(amount) || 0) * rates[currency];
+  return <div className="product-media-stage international-media">
+    <video className="international-media-video" src="/media/international-money-trasfer.mp4" autoPlay muted loop playsInline aria-label="Illustrative international money transfer product video"/>
+    <div className="international-converter">
+      <div className="media-stage-label">Illustrative conversion</div>
+      <label><span>Send from the U.S.</span><input inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} aria-label="Amount in U.S. dollars"/><b>USD</b></label>
+      <label><span>Destination currency</span><select value={currency} onChange={event => setCurrency(event.target.value)} aria-label="Destination currency">{Object.keys(rates).map(code => <option key={code} value={code}>{code}</option>)}</select><b>{symbols[currency]}{converted.toFixed(2)}</b></label>
+      <small>Illustrative rate · no transfer initiated</small>
+    </div>
+  </div>;
+}
+
 function ProductMedia({ productKey }) {
   if (productKey === 'savings') return <div className="product-media-stage savings-media"><div className="media-stage-label">Savings goal</div><div className="media-goal-object"><GoalProgress percent={goalProgress(emergencyGoal)}/><div><b>{emergencyGoal.name}</b><span>{money(emergencyGoal.currentAmount, 0)} saved</span></div></div><div className="media-stage-row"><span>Target {emergencyGoal.targetDate}</span><b>{money(goalRemaining(emergencyGoal), 0)} to go</b></div></div>;
   if (productKey === 'cards') return <div className="product-media-stage cards-media"><div className="media-stage-label">Morrow Debit Card</div><CardVisual/><div className="media-control"><span className="status-dot"/> Active <b>Freeze card</b></div></div>;
@@ -371,6 +420,7 @@ function ProductMedia({ productKey }) {
   if (productKey === 'borrowing') return <div className="product-media-stage borrowing-media"><div className="media-stage-label">Illustrative payment estimate</div><div className="media-stage-total">Estimated monthly payment</div><b className="media-stage-balance">{money(loanPayment)}</b><span className="media-stage-change">{(loanFixture.apr * 100).toFixed(2)}% APR · {loanFixture.termMonths} months</span><div className="media-stage-row"><span>Estimated interest</span><b>{money(loanTotalInterest)}</b></div></div>;
   if (productKey === 'security') return <div className="product-media-stage security-media"><div className="media-stage-label">Security review</div><div className="security-media-row"><span className="control-icon"><Icon name="shield"/></span><div><b>Card controls</b><small>Freeze or unfreeze from the app</small></div><Badge tone="info">Available</Badge></div><div className="security-media-row"><span className="control-icon control-amber"><Icon name="bell"/></span><div><b>Account alerts</b><small>Review changes and pending activity</small></div><Badge tone="info">Demo</Badge></div></div>;
   if (productKey === 'help') return <div className="product-media-stage help-media"><div className="media-stage-label">Help Center</div><div className="security-media-row"><span className="control-icon"><Icon name="arrow"/></span><div><b>Why is my transfer pending?</b><small>Timing, review, and next steps</small></div><Icon name="chevron" size={16}/></div><div className="security-media-row"><span className="control-icon control-amber"><Icon name="card"/></span><div><b>How do I freeze my card?</b><small>Find the control and see its status</small></div><Icon name="chevron" size={16}/></div><div className="security-media-row"><span className="control-icon"><Icon name="download"/></span><div><b>Find a statement</b><small>Document guidance and availability</small></div><Icon name="chevron" size={16}/></div></div>;
+  if (productKey === 'international') return <InternationalTransferMedia/>;
   return <div className="product-media-stage banking-media"><div className="media-stage-label">Money overview · demo data</div><div className="media-stage-total">Available to spend</div><b className="media-stage-balance">{money(checkingAvailable)}</b><CashFlowChart compact/><div className="media-stage-row"><span>Upcoming</span><b>{scheduled.rent.label} · {money(rentAmount)}</b></div></div>;
 }
 
@@ -382,7 +432,7 @@ function PublicEditorialMedia() {
 
 function PublicProductPage({ productKey, navigate }) {
   const product = publicProducts[productKey] || publicProducts.banking;
-  return <div className="public-site"><PublicHeader navigate={navigate}/><main className="public-product-page wrap"><section className="product-page-hero"><div><div className="eyebrow"><span className="eyebrow-dot"/> {product.eyebrow}</div><h1>{product.title}</h1><p>{product.description}</p><div className="hero-actions"><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink><RouteLink to={product.story.next[1]} navigate={navigate} className="text-button">{product.story.next[0]} <Icon name="chevron" size={15}/></RouteLink></div></div><ProductMedia productKey={productKey}/></section><PublicEditorialMedia productKey={productKey}/><section className="product-context"><div className="product-context-copy"><div className="eyebrow">{product.story.eyebrow}</div><h2>{product.story.title}</h2><p>{product.story.body}</p><span className="media-direction"><Icon name="user" size={15}/> Designed around ordinary money decisions.</span></div><div className="context-sequence" aria-label={`${product.eyebrow} product sequence`}>{product.story.steps.map(([title, body], index) => <div key={title}><span>0{index + 1}</span><b>{title}</b><p>{body}</p></div>)}</div></section><section className="product-points"><div><div className="eyebrow">What the product shows</div><h2>Details that help a customer decide what to do next.</h2></div><div>{product.points.map(([title, body], index) => <div className="product-point" key={title}><span>0{index + 1}</span><div><b>{title}</b><p>{body}</p></div></div>)}</div></section><section className="product-route-panel"><div><div className="eyebrow">Continue in the demo</div><h2>{product.proof}</h2></div><RouteLink to={product.story.next[1]} navigate={navigate} className="button button-secondary">{product.story.next[0]} <Icon name="chevron" size={16}/></RouteLink></section><section className="product-page-note"><Icon name="info" size={18}/><p>This is a fictional product demonstration. Product screens use synthetic data and do not provide banking, credit, investing, or lending services.</p></section></main><footer className="public-footer wrap"><BrandMark compact/><div className="footer-links"><RouteLink to="/help" navigate={navigate}>Help</RouteLink><RouteLink to="/security" navigate={navigate}>Security</RouteLink><span>© 2026 Morrow Bank</span></div></footer></div>;
+  return <div className="public-site"><PublicHeader navigate={navigate}/><main className={`public-product-page wrap ${productKey === 'international' ? 'international-page' : ''}`}><section className="product-page-hero"><div><div className="eyebrow"><span className="eyebrow-dot"/> {product.eyebrow}</div><h1>{product.title}</h1><p>{product.description}</p><div className="hero-actions"><RouteLink to="/open-account" navigate={navigate} className="button button-primary">Open an account <Icon name="chevron" size={16}/></RouteLink><RouteLink to={product.story.next[1]} navigate={navigate} className="text-button">{product.story.next[0]} <Icon name="chevron" size={15}/></RouteLink></div></div><ProductMedia productKey={productKey}/></section><PublicEditorialMedia productKey={productKey}/><section className="product-context"><div className="product-context-copy"><div className="eyebrow">{product.story.eyebrow}</div><h2>{product.story.title}</h2><p>{product.story.body}</p><span className="media-direction"><Icon name="user" size={15}/> Designed around ordinary money decisions.</span></div><div className="context-sequence" aria-label={`${product.eyebrow} product sequence`}>{product.story.steps.map(([title, body], index) => <div key={title}><span>0{index + 1}</span><b>{title}</b><p>{body}</p></div>)}</div></section><section className="product-points"><div><div className="eyebrow">What the product shows</div><h2>Details that help a customer decide what to do next.</h2></div><div>{product.points.map(([title, body], index) => <div className="product-point" key={title}><span>0{index + 1}</span><div><b>{title}</b><p>{body}</p></div></div>)}</div></section><section className="product-route-panel"><div><div className="eyebrow">Continue in the demo</div><h2>{product.proof}</h2></div><RouteLink to={product.story.next[1]} navigate={navigate} className="button button-secondary">{product.story.next[0]} <Icon name="chevron" size={16}/></RouteLink></section><section className="product-page-note"><Icon name="info" size={18}/><p>This is a fictional product demonstration. Product screens use synthetic data and do not provide banking, credit, investing, or lending services.</p></section></main><footer className="public-footer wrap"><BrandMark compact/><div className="footer-links"><RouteLink to="/help" navigate={navigate}>Help</RouteLink><RouteLink to="/security" navigate={navigate}>Security</RouteLink><span>© 2026 Morrow Bank</span></div></footer></div>;
 }
 
 function AccessPage({ kind, navigate }) {
