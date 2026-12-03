@@ -195,17 +195,8 @@ function CardVisual({ frozen = false, virtual = false }) {
 function PublicHeader({ navigate, overlay = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMode, setMenuMode] = useState('personal');
-  const [activeMenu, setActiveMenu] = useState('banking');
+  const [openMobileGroup, setOpenMobileGroup] = useState(0);
   const closeMenu = () => setMenuOpen(false);
-  const menuSelectionLabels = { banking: ['Checking and Savings', 'wallet'], cards: ['Credit Cards', 'card'], investing: ['Investing', 'chart'], credit: ['Credit', 'shield'], borrowing: ['Personal Loans', 'percent'], more: ['Resources', 'spark'] };
-  const desktopMenuItems = [
-    ['banking', 'Banking'],
-    ['cards', 'Cards'],
-    ['investing', 'Investing'],
-    ['credit', 'Credit'],
-    ['borrowing', 'Borrowing'],
-    ['more', 'More'],
-  ];
   const productGroups = {
     personal: [
       { nav: 'banking', label: 'Banking products', items: [{ label: 'Checking', detail: 'Direct deposit, available money, and activity', to: '/banking' }, { label: 'Savings', detail: 'A clear home for money set aside', to: '/savings' }, { label: 'Goals', detail: 'Save toward a target and a date', to: '/savings' }, { label: 'Move money', detail: 'Transfer money and review timing', to: '/app/move-money' }, { label: 'International transfers', detail: 'Explore exchange and transfer concepts', to: '/international' }] },
@@ -227,6 +218,9 @@ function PublicHeader({ navigate, overlay = false }) {
       { nav: 'banking', label: 'Business tools', items: [{ label: 'Cards and spending', detail: 'Give spending the right controls' }, { label: 'Payments and invoices', detail: 'Make it easier to get paid' }] },
       { nav: 'more', label: 'Business resources', items: [{ label: 'Business savings', detail: 'Set money aside for tax and plans' }, { label: 'Business support', detail: 'Talk through the next product need', to: '/help' }] },
     ],
+    company: [
+      { nav: 'more', label: 'About Morrow', items: [{ label: 'Our approach', detail: 'Everyday banking built around clear decisions' }, { label: 'Security', detail: 'How we help protect your account', to: '/security' }, { label: 'Help Center', detail: 'Get practical help with your account', to: '/help' }] },
+    ],
   };
 
   useEffect(() => {
@@ -236,27 +230,28 @@ function PublicHeader({ navigate, overlay = false }) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
+  const selectAudience = (mode) => { setMenuMode(mode); setOpenMobileGroup(0); setMenuOpen(true); };
+  const audienceLinks = ['personal', 'business', 'company'];
+
   return <header className={`public-header ${overlay ? 'public-header-overlay' : ''}`} onMouseLeave={() => { if (window.innerWidth > 820) closeMenu(); }}>
-    <div className="public-utility-bar"><div className="public-utility-inner wrap"><div className="public-audience-switch"><button className={menuMode === 'personal' ? 'active' : ''} type="button" onClick={() => { setMenuMode('personal'); setMenuOpen(false); }}>Personal</button><button className={menuMode === 'business' ? 'active' : ''} type="button" onClick={() => { setMenuMode('business'); setActiveMenu('banking'); setMenuOpen(false); }}>Business</button><button type="button">At Work</button></div><span>Support</span></div></div>
     <div className="public-nav wrap">
       <div className="public-nav-left">
-          <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close product menu' : 'Open product menu'} aria-expanded={menuOpen} aria-controls="public-product-menu" onClick={() => setMenuOpen(open => { if (!open) setActiveMenu(null); return !open; })}><Icon name={menuOpen ? 'close' : 'menu'} size={20}/></button>
+        <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close product menu' : 'Open product menu'} aria-expanded={menuOpen} aria-controls="public-product-menu" onClick={() => setMenuOpen(open => !open)}><Icon name={menuOpen ? 'close' : 'menu'} size={20}/></button>
         <RouteLink to="/" navigate={navigate} className="brand-link"><BrandMark /></RouteLink>
       </div>
-        <nav className="public-desktop-links" aria-label="Morrow products">
-          {desktopMenuItems.map(([id, label]) => <button type="button" key={id} aria-expanded={menuOpen && activeMenu === id} onMouseEnter={() => { setActiveMenu(id); setMenuOpen(true); }} onFocus={() => { setActiveMenu(id); setMenuOpen(true); }} onClick={() => { setActiveMenu(id); setMenuOpen(true); }}>{label}<Icon name="chevron" size={13}/></button>)}
-        </nav>
+      <div className="public-audience-switch" role="group" aria-label="Morrow services">
+        {audienceLinks.map(mode => <button key={mode} type="button" aria-haspopup="true" aria-controls="public-product-menu" aria-expanded={menuOpen && menuMode === mode} className={menuMode === mode ? 'active' : ''} onMouseEnter={() => selectAudience(mode)} onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) selectAudience(mode); }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') selectAudience(mode); }}>{mode === 'company' ? 'Company' : mode[0].toUpperCase() + mode.slice(1)}</button>)}
+      </div>
       <div className="public-actions"><RouteLink to="/sign-in" navigate={navigate} className="public-login-link">Login</RouteLink><RouteLink to="/open-account" navigate={navigate} className="button button-primary public-get-started">Get started <Icon name="chevron" size={15}/></RouteLink></div>
     </div>
     {menuOpen && <nav id="public-product-menu" className="public-product-menu" aria-label="Morrow products">
-      <div className="public-product-menu-inner wrap">
-        <div className="menu-mode-switch" role="tablist" aria-label="Choose account type">
-          <button type="button" role="tab" aria-selected={menuMode === 'personal'} className={menuMode === 'personal' ? 'active' : ''} onClick={() => setMenuMode('personal')}>Personal</button>
-          <button type="button" role="tab" aria-selected={menuMode === 'business'} className={menuMode === 'business' ? 'active' : ''} onClick={() => { setMenuMode('business'); if (activeMenu && !['banking', 'more'].includes(activeMenu)) setActiveMenu('banking'); }}>Business</button>
+      <div className={`public-product-menu-inner menu-mode-${menuMode}`}>
+        <div className="menu-panel-intro"><b>{menuMode === 'personal' ? 'Personal banking' : menuMode === 'business' ? 'Business services' : 'About Morrow'}</b><span>Explore the parts of Morrow that matter to you.</span></div>
+        <div className="menu-mobile-audience public-audience-switch" role="tablist" aria-label="Morrow services">
+          {audienceLinks.map(mode => <button key={mode} type="button" role="tab" aria-selected={menuMode === mode} className={menuMode === mode ? 'active' : ''} onClick={() => selectAudience(mode)}>{mode === 'company' ? 'Company' : mode[0].toUpperCase() + mode.slice(1)}</button>)}
         </div>
         <div className="menu-content">
-          <aside className="menu-selection"><button type="button" aria-label={`Open ${menuSelectionLabels[activeMenu || 'banking'][0]}`}><span><Icon name={menuSelectionLabels[activeMenu || 'banking'][1]} size={17}/><b>{menuSelectionLabels[activeMenu || 'banking'][0]}</b></span><Icon name="chevron" size={17}/></button></aside>
-          <div className="menu-groups">{productGroups[menuMode].filter(group => !activeMenu || group.nav === activeMenu).map(group => <section className="menu-group" key={`${group.nav}-${group.label}`}><span className="menu-group-label">{group.label}</span>{group.items.map(item => item.to ? <RouteLink className="menu-item" key={item.label} to={item.to} navigate={navigate} onClick={closeMenu}><span><b>{item.label}</b><small>{item.detail}</small></span><Icon name="chevron" size={16}/></RouteLink> : <div className="menu-item menu-item-muted" key={item.label}><span><b>{item.label}</b><small>{item.detail}</small></span><em>Coming next</em></div>)}</section>)}</div>
+          <div className="menu-groups">{productGroups[menuMode].map((group, index) => <section className={`menu-group ${openMobileGroup === index ? 'mobile-group-open' : ''}`} key={`${group.nav}-${group.label}`}><button className="menu-group-label" type="button" aria-expanded={openMobileGroup === index} onClick={() => { if (window.innerWidth <= 820) setOpenMobileGroup(openMobileGroup === index ? -1 : index); }}>{group.label}<Icon name="chevron" size={17}/></button><div className="menu-group-items">{group.items.map(item => item.to ? <RouteLink className="menu-item" key={item.label} to={item.to} navigate={navigate} onClick={closeMenu}><span><b>{item.label}</b><small>{item.detail}</small></span><Icon name="chevron" size={16}/></RouteLink> : <div className="menu-item menu-item-muted" key={item.label}><span><b>{item.label}</b><small>{item.detail}</small></span><em>Coming next</em><Icon name="chevron" size={16}/></div>)}</div></section>)}</div>
         </div>
       </div>
     </nav>}
