@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
 import './styles.css';
 import { fixture } from './fixtures.js';
 import { amortizingLoanPayment, availableBalance, cashFlowTotals, goalProgress, goalRemaining, loanInterest, sumValues } from './financial.js';
@@ -196,7 +197,10 @@ function PublicHeader({ navigate, overlay = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMode, setMenuMode] = useState('personal');
   const [openMobileGroup, setOpenMobileGroup] = useState(0);
-  const closeMenu = () => setMenuOpen(false);
+  const menuCloseTimer = useRef(null);
+  const clearMenuClose = () => { if (menuCloseTimer.current) window.clearTimeout(menuCloseTimer.current); menuCloseTimer.current = null; };
+  const closeMenu = () => { clearMenuClose(); setMenuOpen(false); };
+  const deferMenuClose = () => { clearMenuClose(); menuCloseTimer.current = window.setTimeout(closeMenu, 140); };
   const productGroups = {
     personal: [
       { nav: 'banking', label: 'Banking products', items: [{ label: 'Checking', detail: 'Direct deposit, available money, and activity', to: '/banking' }, { label: 'Savings', detail: 'A clear home for money set aside', to: '/savings' }, { label: 'Goals', detail: 'Save toward a target and a date', to: '/savings' }, { label: 'Move money', detail: 'Transfer money and review timing', to: '/app/move-money' }, { label: 'International transfers', detail: 'Explore exchange and transfer concepts', to: '/international' }] },
@@ -227,13 +231,20 @@ function PublicHeader({ navigate, overlay = false }) {
     if (!menuOpen) return undefined;
     const onKeyDown = (event) => { if (event.key === 'Escape') closeMenu(); };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    if (window.innerWidth <= 820) document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      clearMenuClose();
+      document.body.style.overflow = previousOverflow;
+    };
   }, [menuOpen]);
 
-  const selectAudience = (mode) => { setMenuMode(mode); setOpenMobileGroup(0); setMenuOpen(true); };
+  const selectAudience = (mode) => { clearMenuClose(); setMenuMode(mode); setOpenMobileGroup(0); setMenuOpen(true); };
   const audienceLinks = ['personal', 'business', 'company'];
 
-  return <header className={`public-header ${overlay ? 'public-header-overlay' : ''}`} onMouseLeave={() => { if (window.innerWidth > 820) closeMenu(); }}>
+  return <>
+  <header className={`public-header ${overlay ? 'public-header-overlay' : ''}`} onMouseEnter={clearMenuClose} onMouseLeave={() => { if (window.innerWidth > 820) deferMenuClose(); }}>
     <div className="public-nav wrap">
       <div className="public-nav-left">
         <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close product menu' : 'Open product menu'} aria-expanded={menuOpen} aria-controls="public-product-menu" onClick={() => setMenuOpen(open => !open)}><Icon name={menuOpen ? 'close' : 'menu'} size={20}/></button>
@@ -244,7 +255,10 @@ function PublicHeader({ navigate, overlay = false }) {
       </div>
       <div className="public-actions"><RouteLink to="/sign-in" navigate={navigate} className="public-login-link">Login</RouteLink><RouteLink to="/open-account" navigate={navigate} className="button button-primary public-get-started">Get started <Icon name="chevron" size={15}/></RouteLink></div>
     </div>
-    {menuOpen && <nav id="public-product-menu" className="public-product-menu" aria-label="Morrow products">
+  </header>
+  {menuOpen && typeof document !== 'undefined' && createPortal(<>
+    {window.innerWidth > 820 && <button type="button" className="public-menu-scrim" aria-label="Close product menu" onClick={closeMenu} onMouseEnter={clearMenuClose} onMouseLeave={deferMenuClose}/>}
+    <nav id="public-product-menu" className="public-product-menu" aria-label="Morrow products" onMouseEnter={clearMenuClose} onMouseLeave={() => { if (window.innerWidth > 820) deferMenuClose(); }}>
       <div className={`public-product-menu-inner menu-mode-${menuMode}`}>
         <div className="menu-panel-intro"><b>{menuMode === 'personal' ? 'Personal banking' : menuMode === 'business' ? 'Business services' : 'About Morrow'}</b><span>Explore the parts of Morrow that matter to you.</span></div>
         <div className="menu-mobile-audience public-audience-switch" role="tablist" aria-label="Morrow services">
@@ -254,8 +268,9 @@ function PublicHeader({ navigate, overlay = false }) {
           <div className="menu-groups">{productGroups[menuMode].map((group, index) => <section className={`menu-group ${openMobileGroup === index ? 'mobile-group-open' : ''}`} key={`${group.nav}-${group.label}`}><button className="menu-group-label" type="button" aria-expanded={openMobileGroup === index} onClick={() => { if (window.innerWidth <= 820) setOpenMobileGroup(openMobileGroup === index ? -1 : index); }}>{group.label}<Icon name="chevron" size={17}/></button><div className="menu-group-items">{group.items.map(item => item.to ? <RouteLink className="menu-item" key={item.label} to={item.to} navigate={navigate} onClick={closeMenu}><span><b>{item.label}</b><small>{item.detail}</small></span><Icon name="chevron" size={16}/></RouteLink> : <div className="menu-item menu-item-muted" key={item.label}><span><b>{item.label}</b><small>{item.detail}</small></span><em>Coming next</em><Icon name="chevron" size={16}/></div>)}</div></section>)}</div>
         </div>
       </div>
-    </nav>}
-  </header>;
+    </nav>
+  </>, document.body)}
+  </>;
 }
 
 const heroStoryScenes = [
