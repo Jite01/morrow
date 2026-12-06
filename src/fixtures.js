@@ -80,5 +80,6 @@ export const fixture = {
     { merchant: 'Brightwell Utilities', initials: 'BU', color: 'blue', amount: 128, dueLabel: 'Due in 4 days' },
     { merchant: 'Oakline Internet', initials: 'OI', color: 'purple', amount: 74.99, dueLabel: 'Due Oct 1' },
     { merchant: 'Harborstream', initials: 'HS', color: 'coral', amount: 12.99, dueLabel: 'Due Oct 3' },
+    { merchant: 'Rent payment', initials: 'RP', color: 'navy', amount: 1600, dueLabel: 'Due Oct 15' },
   ],
 };

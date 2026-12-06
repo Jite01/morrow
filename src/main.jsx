@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import './styles.css';
 import { fixture } from './fixtures.js';
 import { amortizingLoanPayment, availableBalance, cashFlowTotals, goalProgress, goalRemaining, loanInterest, sumValues } from './financial.js';
+import { appNavGroups, appPaths, audienceLinks, productGroups } from './navigation.js';
 const money = (value, digits = 2) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 const { customer, period, balances, accounts, transactions, goals, cards, holdings, credit, loans, scheduled } = fixture;
 const cashFlow = cashFlowTotals(transactions);
@@ -36,19 +37,6 @@ const maskAccountNumber = (accountNumber) => `••••${String(accountNumber
 const transferReference = () => `${fixture.transfer.referencePrefix}-${Date.now().toString(36).toUpperCase()}`;
 const transferTimestamp = () => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
 const accountTypeLabel = (accountType) => ({ checking: 'Checking', savings: 'Savings', prepaid: 'Prepaid / Reloadable Card' }[accountType] || accountType);
-
-const navItems = [
-  { id: 'overview', label: 'Overview', icon: 'grid' },
-  { id: 'accounts', label: 'Accounts', icon: 'wallet' },
-  { id: 'transactions', label: 'Transactions', icon: 'list' },
-  { id: 'move', label: 'Move money', icon: 'arrow' },
-  { id: 'goals', label: 'Goals', icon: 'target' },
-  { id: 'cards', label: 'Cards', icon: 'card' },
-  { id: 'investing', label: 'Investing', icon: 'chart' },
-  { id: 'credit', label: 'Credit', icon: 'shield' },
-  { id: 'borrowing', label: 'Borrowing', icon: 'percent' },
-  { id: 'insights', label: 'Insights', icon: 'spark' },
-];
 
 const publicProducts = {
   banking: { eyebrow: 'Everyday banking', title: 'Know what is ready to spend before the next bill is due.', description: 'Bring checking, direct deposit, upcoming bills, and recent activity into the same everyday view.', proof: 'Available balance is the money ready to use. Pending activity stays visible so the number has context.', points: [['Available and current balance', 'See money ready to spend separately from money still settling.'], ['Paycheck and bill timing', 'Keep direct deposit and upcoming obligations in the same view.'], ['Activity you can inspect', 'Open transactions and account details when a charge needs a second look.']], story: { eyebrow: 'The everyday moment', title: 'Payday, groceries, rent. The order matters.', body: 'A checking account should make the next few decisions easier to see—not ask you to assemble a picture from separate screens.', steps: [['See the deposit', 'Direct deposit appears alongside the account that received it.'], ['Spot what is committed', 'Upcoming bills and pending activity explain what is already spoken for.'], ['Move with the facts', 'Review the source, destination, timing, and status before a transfer is confirmed.']], next: ['Move money', '/app/move-money'] } },
@@ -102,8 +90,6 @@ const publicEditorial = {
   security: ['external-current-direct-deposit-portrait'],
   help: ['revolut-joint-couple-portrait', 'monzo-savings-family-portrait'],
 };
-
-const appPaths = { overview: '/app', accounts: '/app/accounts', transactions: '/app/transactions', move: '/app/move-money', goals: '/app/goals', cards: '/app/cards', investing: '/app/investing', credit: '/app/credit', borrowing: '/app/borrowing', insights: '/app/insights', settings: '/app/settings', support: '/app/help' };
 
 function useBrowserPath() {
   const [pathname, setPathname] = useState(() => window.location.pathname || '/');
@@ -201,22 +187,6 @@ function PublicHeader({ navigate, overlay = false }) {
   const clearMenuClose = () => { if (menuCloseTimer.current) window.clearTimeout(menuCloseTimer.current); menuCloseTimer.current = null; };
   const closeMenu = () => { clearMenuClose(); setMenuOpen(false); };
   const deferMenuClose = () => { clearMenuClose(); menuCloseTimer.current = window.setTimeout(closeMenu, 140); };
-  const productGroups = {
-    personal: [
-      { label: 'Everyday money', items: [{ label: 'Checking', detail: 'Your everyday account', to: '/banking' }, { label: 'Savings', detail: 'Set money aside with a clear view', to: '/savings' }, { label: 'Savings goals', detail: 'Plan toward what matters', to: '/savings' }, { label: 'Move money', detail: 'Transfer between accounts', to: '/app/move-money' }] },
-      { label: 'Cards', items: [{ label: 'Debit card', detail: 'Manage everyday spending', to: '/cards' }, { label: 'Credit card', detail: 'Review credit and payments', to: '/cards' }, { label: 'Card controls', detail: 'Freeze a card and review activity', to: '/app/cards' }] },
-      { label: 'Plan ahead', items: [{ label: 'Investing', detail: 'See holdings and portfolio context', to: '/investing' }, { label: 'Credit score', detail: 'Understand your score', to: '/credit' }, { label: 'Personal loans', detail: 'Review payment and total cost estimates', to: '/borrowing' }] },
-      { label: 'Stay informed', items: [{ label: 'Spending insights', detail: 'Review cash flow and recurring expenses', to: '/app/insights' }, { label: 'Security center', detail: 'Account protections and controls', to: '/security' }, { label: 'Help Center', detail: 'Find answers and contact support', to: '/help' }] },
-    ],
-    business: [
-      { label: 'Business services', items: [{ label: 'Business banking', detail: 'Business accounts are not available in this concept' }, { label: 'Business cards', detail: 'Business card management is not available yet' }, { label: 'Cash flow tools', detail: 'Business cash flow tools are not available yet' }] },
-      { label: 'Talk with us', items: [{ label: 'Contact support', detail: 'Get help from Morrow', to: '/help' }, { label: 'Personal banking', detail: 'Explore Morrow for everyday finances', to: '/banking' }] },
-    ],
-    company: [
-      { label: 'Morrow Bank', items: [{ label: 'About Morrow', detail: 'Everyday banking built around clear decisions' }, { label: 'Security', detail: 'How to protect and manage your account', to: '/security' }, { label: 'Help Center', detail: 'Find answers and contact support', to: '/help' }] },
-    ],
-  };
-
   useEffect(() => {
     if (!menuOpen) return undefined;
     const onKeyDown = (event) => { if (event.key === 'Escape') closeMenu(); };
@@ -231,8 +201,6 @@ function PublicHeader({ navigate, overlay = false }) {
   }, [menuOpen]);
 
   const selectAudience = (mode) => { clearMenuClose(); setMenuMode(mode); setOpenMobileGroup(0); setMenuOpen(true); };
-  const audienceLinks = ['personal', 'business', 'company'];
-
   return <>
   <header className={`public-header ${overlay ? 'public-header-overlay' : ''}`} onMouseEnter={clearMenuClose} onMouseLeave={() => { if (window.innerWidth > 820) deferMenuClose(); }}>
     <div className="public-nav wrap">
@@ -251,12 +219,12 @@ function PublicHeader({ navigate, overlay = false }) {
     <nav id="public-product-menu" className="public-product-menu" aria-label="Morrow products" onMouseEnter={clearMenuClose} onMouseLeave={() => { if (window.innerWidth > 820) deferMenuClose(); }}>
       <div className={`public-product-menu-inner menu-mode-${menuMode}`}>
         <div className="menu-mobile-header"><BrandMark/><button type="button" aria-label="Close menu" onClick={closeMenu}><Icon name="close" size={23}/></button></div>
-        <div className="menu-panel-intro"><b>{menuMode === 'personal' ? 'Personal banking' : menuMode === 'business' ? 'Business services' : 'About Morrow'}</b><span>Explore the parts of Morrow that matter to you.</span></div>
+        <RouteLink to="/" navigate={navigate} className="menu-panel-intro" onClick={closeMenu}><b>Discover Morrow</b><Icon name="chevron" size={21}/></RouteLink>
         <div className="menu-mobile-audience public-audience-switch" role="tablist" aria-label="Morrow services">
           {audienceLinks.map(mode => <button key={mode} type="button" role="tab" aria-selected={menuMode === mode} className={menuMode === mode ? 'active' : ''} onClick={() => selectAudience(mode)}>{mode === 'company' ? 'Company' : mode[0].toUpperCase() + mode.slice(1)}</button>)}
         </div>
         <div className="menu-content">
-          <div className="menu-groups">{productGroups[menuMode].map((group, index) => <section className={`menu-group ${openMobileGroup === index ? 'mobile-group-open' : ''}`} key={group.label}><button className="menu-group-label" type="button" aria-expanded={window.innerWidth > 820 || openMobileGroup === index} onClick={() => { if (window.innerWidth <= 820) setOpenMobileGroup(openMobileGroup === index ? -1 : index); }}>{group.label}<Icon name="chevron" size={17}/></button><div className="menu-group-items">{group.items.map(item => item.to ? <RouteLink className="menu-item" key={item.label} to={item.to} navigate={navigate} onClick={closeMenu}><span><b>{item.label}</b><small>{item.detail}</small></span><Icon name="chevron" size={16}/></RouteLink> : <div className="menu-item menu-item-muted" key={item.label}><span><b>{item.label}</b><small>{item.detail}</small></span><em>{menuMode === 'business' ? 'Not available yet' : 'Coming next'}</em><Icon name="chevron" size={16}/></div>)}</div></section>)}</div>
+          <div className="menu-groups">{productGroups[menuMode].map((group, index) => <section className={`menu-group ${openMobileGroup === index ? 'mobile-group-open' : ''}`} key={group.label}><button className="menu-group-label" type="button" aria-expanded={window.innerWidth > 820 || openMobileGroup === index} onClick={() => { if (window.innerWidth <= 820) setOpenMobileGroup(openMobileGroup === index ? -1 : index); }}><span className="menu-group-icon"><Icon name={group.icon} size={17}/></span><span className="menu-group-title">{group.label}</span><Icon name="chevron" size={17}/></button><div className="menu-group-items">{group.items.map(item => item.to ? <RouteLink className="menu-item" key={item.label} to={item.to} navigate={navigate} onClick={closeMenu}><b>{item.label}</b><Icon name="chevron" size={16}/></RouteLink> : <div className="menu-item menu-item-muted" key={item.label}><b>{item.label}</b><em>{menuMode === 'business' ? 'Not available yet' : 'Coming next'}</em><Icon name="chevron" size={16}/></div>)}</div></section>)}</div>
         </div>
         <div className="menu-mobile-footer"><RouteLink to="/sign-in" navigate={navigate} onClick={closeMenu}>Log in</RouteLink><RouteLink to="/open-account" navigate={navigate} className="menu-mobile-signup" onClick={closeMenu}>Get started</RouteLink></div>
       </div>
@@ -416,7 +384,7 @@ function InternationalTransferMedia() {
 
 function ProductMedia({ productKey }) {
   if (productKey === 'savings') return <div className="product-media-stage savings-media"><div className="media-stage-label">Savings goal</div><div className="media-goal-object"><GoalProgress percent={goalProgress(emergencyGoal)}/><div><b>{emergencyGoal.name}</b><span>{money(emergencyGoal.currentAmount, 0)} saved</span></div></div><div className="media-stage-row"><span>Target {emergencyGoal.targetDate}</span><b>{money(goalRemaining(emergencyGoal), 0)} to go</b></div></div>;
-  if (productKey === 'cards') return <div className="product-media-stage cards-media"><div className="media-stage-label">Morrow Debit Card</div><CardVisual/><div className="media-control"><span className="status-dot"/> Active <b>Freeze card</b></div></div>;
+  if (productKey === 'cards') return <div className="product-media-stage cards-media"><div className="media-stage-label">Morrow Debit Card</div><img className="cards-media-render" src="/media/morrow-card-render.webp" alt="Morrow violet debit card shown from the front and back"/><div className="media-control"><span className="status-dot"/> Active <b>Freeze card</b></div></div>;
   if (productKey === 'investing') return <div className="product-media-stage investing-media"><div className="media-stage-label">Portfolio value · demo data</div><b className="media-stage-total">{money(portfolioValue)}</b><span className="media-stage-change">Market values can change</span><CashFlowChart compact/><div className="media-stage-row"><span>Holdings</span><b>{holdings.length} positions</b></div></div>;
   if (productKey === 'credit') return <div className="product-media-stage credit-media"><div className="media-stage-label">Credit snapshot · demo data</div><div className="public-score-object"><div className="public-score-ring"><strong>{credit.score}</strong><small>Good</small></div><div><b>Score factors</b><span>{credit.utilizationPercent}% utilization</span><span>Updated {credit.updatedLabel}</span></div></div><div className="media-stage-row"><span>Change since last month</span><b>+{credit.score - credit.previousScore} points</b></div></div>;
   if (productKey === 'borrowing') return <div className="product-media-stage borrowing-media"><div className="media-stage-label">Illustrative payment estimate</div><div className="media-stage-total">Estimated monthly payment</div><b className="media-stage-balance">{money(loanPayment)}</b><span className="media-stage-change">{(loanFixture.apr * 100).toFixed(2)}% APR · {loanFixture.termMonths} months</span><div className="media-stage-row"><span>Estimated interest</span><b>{money(loanTotalInterest)}</b></div></div>;
@@ -454,7 +422,7 @@ function AccessPage({ kind, navigate }) {
 
 function Sidebar({ active, setActive, onClose, onSignOut }) {
   const itemButton = (item) => <button key={item.id} className={active === item.id ? 'active' : ''} onClick={() => { setActive(item.id); onClose?.(); }}><Icon name={item.icon}/><span>{item.label}</span>{item.id === 'transactions' && <em>3</em>}</button>;
-  return <aside className="sidebar"><div className="sidebar-brand"><BrandMark compact/><button className="sidebar-close" onClick={onClose} aria-label="Close menu"><Icon name="close" size={18}/></button></div><button className="sidebar-account" onClick={() => setActive('settings')}><div className="avatar">JM</div><div><b>{customer.name}</b><small>Personal demo account</small></div><Icon name="chevron" size={15}/></button><nav className="side-nav"><span className="nav-label">Money</span>{navItems.slice(0, 6).map(itemButton)}<span className="nav-label nav-label-space">Products</span>{navItems.slice(6, 9).map(itemButton)}<span className="nav-label nav-label-space">Insights</span>{itemButton(navItems[9])}</nav><div className="sidebar-bottom"><button onClick={() => setActive('support')}><Icon name="info"/><span>Help & support</span></button><button onClick={() => setActive('settings')}><Icon name="user"/><span>Settings</span></button><button onClick={onSignOut}><Icon name="arrow"/><span>Sign out</span></button><div className="sidebar-demo"><Icon name="info" size={15}/><span><b>Fictional demo</b><small>Balances and activity are simulated</small></span></div></div></aside>;
+  return <aside className="sidebar"><div className="sidebar-brand"><BrandMark compact/><button className="sidebar-close" onClick={onClose} aria-label="Close menu"><Icon name="close" size={18}/></button></div><button className="sidebar-account" onClick={() => setActive('settings')}><div className="avatar">JM</div><div><b>{customer.name}</b><small>Personal demo account</small></div><Icon name="chevron" size={15}/></button><nav className="side-nav">{appNavGroups.map((group) => <section className="side-nav-group" key={group.label}><span className="nav-label">{group.label}</span>{group.items.map(itemButton)}</section>)}</nav><div className="sidebar-bottom"><button onClick={() => setActive('support')}><Icon name="info"/><span>Help & support</span></button><button onClick={() => setActive('settings')}><Icon name="user"/><span>Settings</span></button><button onClick={onSignOut}><Icon name="arrow"/><span>Sign out</span></button><div className="sidebar-demo"><Icon name="info" size={15}/><span><b>Fictional demo</b><small>Balances and activity are simulated</small></span></div></div></aside>;
 }
 
 function AppShell({ pathname, navigate, onSignOut }) {
@@ -493,7 +461,7 @@ function AppShell({ pathname, navigate, onSignOut }) {
 }
 
 function PageHeader({ eyebrow, title, description, action, children }) { return <div className="page-header"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description && <p>{description}</p>}</div>{action && <div className="page-header-action">{action}</div>}{children}</div>; }
-function SectionHeader({ title, link, onClick }) { return <div className="section-header"><h2>{title}</h2>{link && (onClick ? <button className="section-link" onClick={onClick}>{link}<Icon name="chevron" size={14}/></button> : <span className="section-link section-link-static">{link}</span>)}</div>; }
+function SectionHeader({ title, link, onClick, id }) { return <div className="section-header"><h2 id={id}>{title}</h2>{link && (onClick ? <button className="section-link" onClick={onClick}>{link}<Icon name="chevron" size={14}/></button> : <span className="section-link section-link-static">{link}</span>)}</div>; }
 
 function OverviewPage({ setActive, openTransfer, openGoal, showToast, cardFrozen, setCardFrozen }) {
   return <div className="dashboard-page"><PageHeader eyebrow={period.asOfLabel} title={`Good morning, ${customer.firstName}.`} description="Here’s your money at a glance." action={<Button onClick={openTransfer} icon="arrow">Move money</Button>}/>
@@ -528,7 +496,42 @@ function CreditPage() { const scoreDelta = credit.score - credit.previousScore; 
 
 function BorrowingPage() { const [amount, setAmount] = useState(loanAmount); const [termMonths, setTermMonths] = useState(loanFixture.termMonths); const monthly = amortizingLoanPayment({ principal: amount, apr: loanFixture.apr, termMonths }); const interest = loanInterest({ principal: amount, apr: loanFixture.apr, termMonths }); return <div className="inner-page"><PageHeader eyebrow="Borrowing" title="Plan before you borrow." description="Explore an illustrative estimate and understand the payment before you apply."/><div className="borrow-grid"><div className="panel calculator-panel"><div className="eyebrow">Illustrative personal-loan estimate</div><h2>What would you like to cover?</h2><div className="loan-field"><label>Loan amount</label><b>{money(amount, 0)}</b><input type="range" min={loanFixture.minAmount} max={loanFixture.maxAmount} step={loanFixture.step} value={amount} onChange={event => setAmount(Number(event.target.value))}/><div><span>{money(loanFixture.minAmount, 0)}</span><span>{money(loanFixture.maxAmount, 0)}</span></div></div><div className="loan-field"><label>Repayment term</label><div className="term-options">{loanFixture.terms.map(term => <button key={term} className={termMonths === term ? 'selected' : ''} onClick={() => setTermMonths(term)}>{term} months</button>)}</div></div><div className="estimate-row"><span>Estimated monthly payment <Icon name="info" size={14}/></span><b>{money(monthly)}</b></div><Button disabled>Check your options</Button><small className="disclosure">This demo does not run a credit check or return an offer. A real application would show eligibility, rate, and terms before you decide.</small></div><div className="panel offer-panel"><span className="offer-mark"><Icon name="spark"/></span><div className="eyebrow">Illustrative cost</div><h2>See the full payment picture.</h2><p>Use the amount and term controls to compare the estimated payment and total interest. Final terms would depend on eligibility.</p><div className="offer-line"><span>Estimated APR</span><b>{(loanFixture.apr * 100).toFixed(2)}%</b></div><div className="offer-line"><span>Estimated total interest</span><b>{money(interest)}</b></div><Button variant="secondary" disabled>View options</Button></div></div><div className="panel repayment-panel"><SectionHeader title="How repayment works"/><div className="repayment-steps"><div><span>01</span><b>Choose an amount</b><p>Start with what the expense actually requires.</p></div><div><span>02</span><b>Review the full cost</b><p>See the payment, rate, and total interest together.</p></div><div><span>03</span><b>Make a decision</b><p>Apply only when the payment fits your plan.</p></div></div></div></div>; }
 
-function InsightsPage() { const recurringTotal = sumValues(fixture.recurringExpenses, 'amount'); return <div className="inner-page"><PageHeader eyebrow="Insights" title="Make your money easier to read." description="A few useful signals from your accounts this month."/><div className="insight-grid"><div className="panel insight-spend"><div className="eyebrow">{period.label} spending</div><h2>{money(cashFlow.spending)}</h2><span className="trend-down">↓ {fixture.trends.spendingChangePercent}% from August</span><div className="spend-bars"><div style={{ '--h': '62%' }}><i/><span>Housing</span></div><div style={{ '--h': '44%' }}><i/><span>Food</span></div><div style={{ '--h': '30%' }}><i/><span>Transport</span></div><div style={{ '--h': '22%' }}><i/><span>Health</span></div><div style={{ '--h': '16%' }}><i/><span>Other</span></div></div></div><div className="panel insight-recurring"><SectionHeader title="Recurring expenses" link="View all"/>{fixture.recurringExpenses.map(expense => <div className="recurring-item" key={expense.merchant}><span className={`merchant-dot ${expense.color}`}>{expense.initials}</span><div><b>{expense.merchant}</b><small>{expense.dueLabel}</small></div><strong>{money(expense.amount)}</strong></div>)}<small className="muted-copy">{money(recurringTotal)} recurring each month</small></div></div><div className="panel insight-tip"><span className="tip-icon"><Icon name="spark"/></span><div><div className="eyebrow">A useful next step</div><h3>You have {money(goalRemaining(emergencyGoal), 0)} left to reach your emergency-fund goal.</h3><p>A {money(goalContribution, 0)} contribution keeps you on track for your December target.</p><button className="text-button green-text">Review goal <Icon name="chevron" size={14}/></button></div></div></div>; }
+function InsightsPage({ setActive }) {
+  const categoryTotals = transactions.reduce((totals, transaction) => {
+    if (transaction.amount < 0 && transaction.category !== 'Transfer') {
+      totals[transaction.category] = (totals[transaction.category] || 0) + Math.abs(transaction.amount);
+    }
+    return totals;
+  }, {});
+  const categories = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+  const spendingTotal = categories.reduce((total, [, amount]) => total + amount, 0);
+  const maxCategory = Math.max(...categories.map(([, amount]) => amount), 1);
+  const recurringTotal = sumValues(fixture.recurringExpenses, 'amount');
+  const categoryDescription = categories.map(([label, amount]) => `${label}: ${money(amount)}`).join(', ');
+
+  return <div className="inner-page">
+    <PageHeader eyebrow="Insights" title="See where your money went." description="September activity through Sep 24. Card and bill spending is shown separately from transfers."/>
+    <div className="insight-grid">
+      <section className="panel insight-spend" aria-labelledby="spending-heading">
+        <div className="insight-summary-row"><div><div className="eyebrow">Spending to date</div><h2 id="spending-heading">{money(spendingTotal)}</h2></div><span className="insight-period">{period.label}</span></div>
+        <p className="insight-context">{categories.reduce((count, [category]) => count + transactions.filter((transaction) => transaction.category === category && transaction.amount < 0).length, 0)} card and bill transactions · Internal transfers excluded</p>
+        <div className="category-bars" role="img" aria-label={`Spending by category for ${period.label}: ${categoryDescription}`}>
+          {categories.map(([category, amount]) => <div className="category-bar-row" key={category}><div><span>{category}</span><b>{money(amount)}</b></div><span className="category-bar-track"><i style={{ width: `${(amount / maxCategory) * 100}%` }}/></span></div>)}
+        </div>
+      </section>
+      <section className="panel insight-recurring" aria-labelledby="recurring-heading">
+        <SectionHeader id="recurring-heading" title="Upcoming recurring expenses" link="Transactions" onClick={() => setActive('transactions')}/>
+        <div className="recurring-list">{fixture.recurringExpenses.map(expense => <div className="recurring-item" key={expense.merchant}><span className={`merchant-dot ${expense.color}`}>{expense.initials}</span><div><b>{expense.merchant}</b><small>{expense.dueLabel}</small></div><strong>{money(expense.amount)}</strong></div>)}</div>
+        <div className="recurring-total"><span>Listed monthly commitments</span><b>{money(recurringTotal)}</b></div>
+      </section>
+    </div>
+    <section className="insight-goal-note" aria-label="Emergency fund progress">
+      <span className="insight-goal-icon"><Icon name="target"/></span>
+      <div><div className="eyebrow">Savings progress</div><h2>{emergencyGoal.name} · {money(emergencyGoal.currentAmount, 0)} saved</h2><p>{money(goalRemaining(emergencyGoal), 0)} remains toward your {money(emergencyGoal.targetAmount, 0)} target by {emergencyGoal.targetDate}. Next scheduled contribution: {money(goalContribution, 0)} on {scheduled.goalContribution.arrivalLabel}.</p></div>
+      <Button variant="secondary" onClick={() => setActive('goals')}>Review goal <Icon name="chevron" size={15}/></Button>
+    </section>
+  </div>;
+}
 
 function SettingsPage() { return <div className="inner-page"><PageHeader eyebrow="Profile & settings" title="Your account settings" description="Review the details and controls connected to this fictional demo account."/><div className="settings-grid"><section className="panel settings-section"><SectionHeader title="Personal details"/><div className="settings-row"><span><b>{customer.name}</b><small>Demo account holder</small></span><Badge tone="info">Fictional</Badge></div><div className="settings-row"><span><b>Contact preferences</b><small>Notifications are not connected in this demo.</small></span><Badge>Unavailable</Badge></div></section><section className="panel settings-section"><SectionHeader title="Security"/><div className="settings-row"><span><b>Device approvals</b><small>Security review states are simulated for product demonstration.</small></span><Badge tone="info">Demo</Badge></div><div className="settings-row"><span><b>Account alerts</b><small>Review transfer and card-control states in the app.</small></span><Badge tone="info">Demo</Badge></div></section><section className="panel settings-section"><SectionHeader title="Documents"/><div className="settings-row"><span><b>Statements and proof of account</b><small>Document delivery is not available in this demo yet.</small></span><Badge>Unavailable</Badge></div></section></div></div>; }
 
@@ -540,9 +543,30 @@ function TransferModal({ onClose, onComplete }) { const [step, setStep] = useSta
 
 function GoalModal({ onClose, onComplete }) { const [step, setStep] = useState(1); return <div className="modal-backdrop"><div className="modal"><div className="modal-header"><div><div className="eyebrow">Savings goals</div><h2>{step === 1 ? 'Create a goal' : 'Set your target'}</h2></div><button className="inline-icon" onClick={onClose}><Icon name="close"/></button></div>{step === 1 ? <div className="form-stack"><label>What are you saving for?<input placeholder="e.g. Emergency fund" autoFocus/></label><div className="goal-icon-select"><span className="selected"><Icon name="shield"/></span><span><Icon name="home"/></span><span><Icon name="target"/></span><span><Icon name="spark"/></span></div><label>Target amount<div className="input-money"><span>$</span><input defaultValue={emergencyGoal.targetAmount}/></div></label></div> : <div className="form-stack"><label>Target date<input type="date" defaultValue={emergencyGoal.targetDateISO}/></label><label>How much would you like to add each month?<div className="input-money"><span>$</span><input defaultValue={goalContribution}/></div></label><div className="info-callout"><Icon name="spark" size={16}/><span>At {money(goalContribution, 0)} a month, you’ll reach this goal in about 7 months.</span></div></div>}<div className="modal-actions"><Button variant="ghost" onClick={step === 1 ? onClose : () => setStep(1)}>{step === 1 ? 'Cancel' : 'Back'}</Button><Button onClick={() => step === 1 ? setStep(2) : onComplete('Your new savings goal is ready.')}>{step === 1 ? 'Continue' : 'Create goal'} <Icon name="chevron" size={15}/></Button></div></div></div>; }
 
-function MoveMoneyPageWithState({ openTransfer, externalPayees, transferRecords }) {
-  const savedReceipts = transferRecords.filter(record => record.status === 'Completed');
-  return <div className="inner-page"><PageHeader eyebrow="Money movement" title="Move money" description="Move money between your accounts or schedule it for later." action={<Button onClick={openTransfer} icon="plus">New transfer</Button>}/><div className="move-hero panel"><div className="move-illustration"><span className="move-node node-one"><Icon name="wallet"/></span><span className="move-path"><i/><i/><i/></span><span className="move-node node-two"><Icon name="target"/></span></div><div><h2>Money moves with a plan.</h2><p>Review every detail before you confirm. Internal and external transfers show their destination and status here.</p><Button onClick={openTransfer} icon="arrow">Start a transfer</Button></div></div><div className="section-header"><h2>Saved external accounts</h2><span className="muted-copy">{externalPayees.length} saved</span></div><div className="panel payee-summary">{externalPayees.length ? externalPayees.map(payee => <div className="payee-row" key={payee.id}><span className="route-avatar savings-icon"><Icon name="arrow"/></span><div><b>{payee.nickname}</b><small>{accountTypeLabel(payee.accountType)} · {payee.maskedAccountNumber} · External</small></div><Badge tone="info">Saved</Badge></div>) : <div className="empty-inline"><b>No external accounts saved</b><span>Add a destination during your next transfer.</span></div>}</div><div className="section-header"><h2>Transfer history</h2><span className="muted-copy">Receipts stay in Transactions</span></div><div className="panel transfer-history-list">{transferRecords.length ? transferRecords.map(record => <div className="transfer-history-row" key={record.id}><div><b>{record.destination.nickname}</b><small>{record.destination.type === 'Internal' ? 'Internal' : `${accountTypeLabel(record.destination.accountType)} · ${record.destination.maskedAccountNumber} · External`} · {record.timestamp}</small></div><span><strong>{money(record.amount)}</strong><Badge tone={record.status === 'Completed' ? 'success' : 'warning'}>{record.status}</Badge></span></div>) : <div className="empty-inline"><b>No new transfer receipts</b><span>Completed transfers and security outcomes will appear here.</span></div>}</div><div className="section-header"><h2>Upcoming movement</h2></div><div className="scheduled-list panel"><div className="scheduled-row"><span className="date-tile"><b>{scheduled.goalContribution.day}</b><small>{scheduled.goalContribution.month}</small></span><div><b>{scheduled.goalContribution.label}</b><small>{checkingAccount.name} → {scheduled.goalContribution.destination} · {scheduled.goalContribution.status}</small></div><strong>{money(goalContribution)}</strong><Badge tone="info">{scheduled.goalContribution.status}</Badge></div><div className="scheduled-row"><span className="date-tile"><b>{scheduled.rent.day}</b><small>{scheduled.rent.month}</small></span><div><b>{scheduled.rent.label}</b><small>{checkingAccount.name} → {scheduled.rent.destination} · {scheduled.rent.status}</small></div><strong>{money(rentAmount)}</strong><Badge>{scheduled.rent.status}</Badge></div></div></div>;
+function MoveMoneyPageWithState({ openTransfer, externalPayees, transferRecords, setActive }) {
+  return <div className="inner-page">
+    <PageHeader eyebrow="Money movement" title="Move money" description="Review the source, destination, amount, and timing before you confirm." action={<Button onClick={openTransfer} icon="plus">New transfer</Button>}/>
+    <section className="move-route-panel" aria-label="Your Morrow accounts">
+      <div className="move-account-card"><span className="move-account-icon"><Icon name="wallet"/></span><span className="move-account-copy"><small>Available to spend</small><b>{checkingAccount.name}</b><strong>{money(checkingAvailable)}</strong></span></div>
+      <div className="move-route-connector" aria-hidden="true"><span/><Icon name="arrow" size={19}/><span/></div>
+      <div className="move-account-card move-destination-card"><span className="move-account-icon"><Icon name="target"/></span><span className="move-account-copy"><small>Savings & goals</small><b>{savingsAccount.name}</b><strong>{money(savingsAvailable)}</strong></span></div>
+    </section>
+    <div className="move-content-grid">
+      <section className="panel movement-panel" aria-labelledby="movement-heading">
+        <SectionHeader title="Scheduled and recent" link="All transactions" onClick={() => setActive('transactions')}/>
+        <div className="movement-section-label">Scheduled</div>
+        <div className="scheduled-row"><span className="date-tile"><b>{scheduled.goalContribution.day}</b><small>{scheduled.goalContribution.month}</small></span><div><b>{scheduled.goalContribution.label}</b><small>{checkingAccount.name} → {scheduled.goalContribution.destination} · {scheduled.goalContribution.status}</small></div><strong>{money(goalContribution)}</strong><Badge tone="info">{scheduled.goalContribution.status}</Badge></div>
+        <div className="scheduled-row"><span className="date-tile"><b>{scheduled.rent.day}</b><small>{scheduled.rent.month}</small></span><div><b>{scheduled.rent.label}</b><small>{checkingAccount.name} → {scheduled.rent.destination} · {scheduled.rent.status}</small></div><strong>{money(rentAmount)}</strong><Badge>{scheduled.rent.status}</Badge></div>
+        <div className="movement-section-label movement-recent-label">Recent transfer receipts</div>
+        {transferRecords.length ? transferRecords.slice(0, 3).map(record => <div className="transfer-history-row" key={record.id}><span className="movement-receipt-icon"><Icon name="arrow" size={16}/></span><div><b>{record.destination.nickname}</b><small>{record.destination.type === 'Internal' ? 'Internal transfer' : `${accountTypeLabel(record.destination.accountType)} · ${record.destination.maskedAccountNumber} · External`} · {record.timestamp}</small></div><span className="transfer-record-result"><strong>{money(record.amount)}</strong><Badge tone={record.status === 'Completed' ? 'success' : record.status === 'Pending' ? 'info' : 'warning'}>{record.status}</Badge></span></div>) : <p className="movement-empty-note">Transfer receipts will appear here after a transfer is completed or reviewed.</p>}
+      </section>
+      <aside className="panel destinations-panel" aria-labelledby="destinations-heading">
+        <SectionHeader title="Saved destinations" link={`${externalPayees.length} saved`}/>
+        {externalPayees.length ? <div className="saved-destination-list">{externalPayees.map(payee => <div className="payee-row" key={payee.id}><span className="route-avatar savings-icon"><Icon name="arrow"/></span><div><b>{payee.nickname}</b><small>{accountTypeLabel(payee.accountType)} · {payee.maskedAccountNumber}</small></div><Badge tone="info">Saved</Badge></div>)}</div> : <div className="destination-empty"><span className="destination-empty-icon"><Icon name="card"/></span><b>No external accounts yet</b><p>Add a U.S. account during transfer setup. Account details are masked after saving.</p></div>}
+        <Button variant="secondary" onClick={openTransfer}>{externalPayees.length ? 'Manage destinations' : 'Add a destination'} <Icon name="chevron" size={15}/></Button>
+      </aside>
+    </div>
+  </div>;
 }
 
 function TransactionHistoryPage({ transferRecords }) {
